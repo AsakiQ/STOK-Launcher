@@ -21,6 +21,7 @@ internal sealed partial class MainWindow : Window
     {
         InitializeComponent();
         LoadTheme();
+        SetupAppearance();
         SourceInitialized += (_, _) =>
         {
             var handle = new WindowInteropHelper(this).Handle;
@@ -54,7 +55,7 @@ internal sealed partial class MainWindow : Window
                 await Run("Импорт", async () =>
                 {
                     await pack.Import(dialog.FileName);
-                    Report("Дополнения проверены. Нажмите «Загрузить / обновить».", 100);
+                    Report("Дополнения проверены. Нажмите «Скачать».", 100);
                 });
         };
         play.Click += async (_, _) => await Run("Подготовка к запуску", async () =>
@@ -124,6 +125,8 @@ internal sealed partial class MainWindow : Window
         if (themePicker.SelectedItem is not NeonTheme theme) return;
 
         var accent = theme.Accent;
+        foreach (var button in new[] { download, play })
+            button.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = accent, ShadowDepth = 0, BlurRadius = 16, Opacity = button == play ? .52 : .3 };
         Resources["AccentBrush"] = theme.Swatch;
         Resources["AccentSoft"] = new SolidColorBrush(Tint(accent, 27));
         Resources["AccentLine"] = new SolidColorBrush(Tint(accent, 101));

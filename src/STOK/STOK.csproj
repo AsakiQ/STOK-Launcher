@@ -13,6 +13,8 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="Moon.jpg;Sunset.jpg" />
+    <PackageReference Include="XamlAnimatedGif" Version="2.3.2" />
     <PackageReference Include="CmlLib.Core" Version="4.0.6" />
     <PackageReference Include="CmlLib.Core.Installer.NeoForge" Version="4.0.1" />
   </ItemGroup>
