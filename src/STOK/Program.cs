@@ -285,7 +285,7 @@ internal sealed class Pack
         report("Установка Minecraft и NeoForge…",80);
         var launcher=new MinecraftLauncher(new MinecraftPath(Game));
         var installer=new NeoForgeInstaller(launcher);
-        var installed=await installer.Install(mc,neo,new NeoForgeInstallOptions());
+        var installed=await installer.Install(mc,neo);
         await launcher.InstallAsync(installed);
         AtomicText(State,JsonSerializer.Serialize(next));
         return installed;
