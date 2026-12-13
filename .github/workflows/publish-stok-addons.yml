@@ -1,0 +1,58 @@
+name: Publish verified STOK add-ons
+on:
+  push:
+    branches: [codex/publish-stok-addons-v1]
+    paths: ['.github/workflows/publish-stok-addons.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'AsakiQ/STOK-Launcher'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and verify release files
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import shutil
+          import urllib.request
+
+          addons = json.loads(Path("modpack/manifest.json").read_text())["addons"]
+          authorized_names = {
+              "FarmersDelight-1.21.1-1.3.4.jar",
+              "crittersandcompanions-neoforge-1.21.1-2.7.1.jar",
+              "diegesis-neoforge-1.21.1-1.0.0-beta.26.jar",
+              "handson_delight-neoforge-1.21.1-1.10.0.jar",
+          }
+          release = Path("release-files")
+          release.mkdir()
+          selected = [addon for addon in addons if addon["name"] in authorized_names]
+          if len(selected) != len(authorized_names) or {addon["name"] for addon in selected} != authorized_names:
+              raise ValueError("Unexpected add-on set")
+          for addon in selected:
+              name = addon["name"]
+              url = addon["urls"][0]
+              if not url.startswith("https://cdn.modrinth.com/"):
+                  raise ValueError(f"Unexpected upstream for {name}")
+              with urllib.request.urlopen(url, timeout=45) as response:
+                  content = response.read()
+              if hashlib.sha256(content).hexdigest() != addon["sha256"] or hashlib.sha1(content).hexdigest() != addon["sha1"]:
+                  raise ValueError(f"Checksum mismatch for {name}")
+              (release / name).write_bytes(content)
+              print(f"Verified {name}")
+          shutil.copyfile("docs/FarmersDelight-LICENSE.txt", release / "FarmersDelight-LICENSE.txt")
+          PY
+      - name: Publish checked JAR files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create stok-addons-v1 release-files/* \
+            --target 4d399d32bad9abf16744c82be13affba7ec927de \
+            --title 'STOK add-ons v1 · Minecraft 1.21.1 NeoForge' \
+            --notes 'Pinned original JAR files for the STOK Launcher add-ons. Original projects: [Farmer’s Delight](https://modrinth.com/mod/farmers-delight), [Critters and Companions](https://modrinth.com/mod/critters-and-companions), [Diegesis](https://modrinth.com/mod/diegesis-api), [Hands-On Delight](https://modrinth.com/mod/handson-delight). The Farmer’s Delight license is attached. Diegesis and Hands-On Delight include their licenses inside the JARs.' \
+            --latest=false
