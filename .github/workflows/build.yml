@@ -1,0 +1,30 @@
+name: Build STOK Windows
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile and publish
+        run: dotnet publish src/STOK/STOK.csproj -c Release -r win-x64 --self-contained true -o publish
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          if (!(Test-Path publish/STOK.exe)) { throw 'EXE missing' }
+          Get-FileHash publish/STOK.exe -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: STOK-win-x64-alpha
+          path: publish/STOK.exe
+          if-no-files-found: error
