@@ -1,0 +1,40 @@
+name: Complete STOK add-on release
+on:
+  push:
+    branches: [codex/publish-stok-addons-v1]
+    paths: ['.github/workflows/complete-stok-addons.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'AsakiQ/STOK-Launcher'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and verify Nirvana
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import urllib.request
+
+          name = "nirvana-forge-2.0.11.jar"
+          addons = json.loads(Path("modpack/manifest.json").read_text())["addons"]
+          addon, = (item for item in addons if item["name"] == name)
+          url = "https://mediafilez.forgecdn.net/files/8164/363/nirvana-forge-2.0.11.jar"
+          assert addon["urls"][0] == url
+          with urllib.request.urlopen(url, timeout=45) as response:
+              data = response.read()
+          if hashlib.sha1(data).hexdigest() != addon["sha1"] or hashlib.sha256(data).hexdigest() != addon["sha256"]:
+              raise ValueError("Nirvana checksum mismatch")
+          Path(name).write_bytes(data)
+          PY
+      - name: Add author credits and publish Nirvana
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release edit stok-addons-v1 --notes-file docs/STOK-Addons-Credits.md
+          gh release upload stok-addons-v1 nirvana-forge-2.0.11.jar
