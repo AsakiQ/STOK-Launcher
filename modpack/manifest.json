@@ -9,31 +9,41 @@
       "name": "FarmersDelight-1.21.1-1.3.4.jar",
       "sha1": "27675ddfcb8cc37e6ea1ab6c15051c7949d94657",
       "sha256": "139ad7696462c89c03eea463f805abffa552526c5dadaadae221dd9624cb197c",
-      "urls": []
+      "urls": [
+        "https://cdn.modrinth.com/data/R2OftAxM/versions/XTVZDOol/FarmersDelight-1.21.1-1.3.4.jar"
+      ]
     },
     {
       "name": "crittersandcompanions-neoforge-1.21.1-2.7.1.jar",
       "sha1": "ee830e3e94e401d4d2e4ac8d9e65f2f838e7fbb9",
       "sha256": "e24c902f193de0cbc5b4f6c34e96dec7a980843c624bf089547a8114339398ab",
-      "urls": []
+      "urls": [
+        "https://cdn.modrinth.com/data/Yd4wb5wZ/versions/zEJAY7PW/crittersandcompanions-neoforge-1.21.1-2.7.1.jar"
+      ]
     },
     {
       "name": "diegesis-neoforge-1.21.1-1.0.0-beta.26.jar",
       "sha1": "e80b8173fc6e84895f56b0f3ca42abff6e31084b",
       "sha256": "ad6154ccff2eed702242763cda5d679943e168ddc6a7aba56e90f21a737ae787",
-      "urls": []
+      "urls": [
+        "https://cdn.modrinth.com/data/pyljrXOa/versions/hnQSE0Sc/diegesis-neoforge-1.21.1-1.0.0-beta.26.jar"
+      ]
     },
     {
       "name": "handson_delight-neoforge-1.21.1-1.10.0.jar",
       "sha1": "7dc819842d54accc46e2d50a3a14c987bf1cded4",
       "sha256": "3ce4994aa5fdd5c0e1dc1aa99b08ba4a6753b6b2708b2da9c87e6e51d4b1dcc8",
-      "urls": []
+      "urls": [
+        "https://cdn.modrinth.com/data/akw8BJFr/versions/mpTc6u7q/handson_delight-neoforge-1.21.1-1.10.0.jar"
+      ]
     },
     {
       "name": "nirvana-forge-2.0.11.jar",
       "sha1": "95915c4f41ff1b7880155fe383d37b0e296be202",
       "sha256": "3b9fd0c9caf8a71bfa1c6e826e62188b9b472759fadf1c0c84ecf36fd392be29",
-      "urls": []
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/8164/363/nirvana-forge-2.0.11.jar"
+      ]
     }
   ]
 }
