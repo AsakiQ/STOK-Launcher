@@ -149,9 +149,6 @@ internal sealed partial class MainWindow : Window
     private static readonly NeonTheme[] Themes =
     [
         new("obsidian", "Obsidian Neon", Color.FromRgb(227, 228, 235), Color.FromRgb(47, 48, 54)),
-        new("kawasaki", "Kawasaki Neon", Color.FromRgb(185, 245, 94), Color.FromRgb(38, 50, 25)),
-        new("crimson", "Crimson Neon", Color.FromRgb(255, 109, 144), Color.FromRgb(57, 28, 40)),
-        new("midnight", "Midnight Neon", Color.FromRgb(157, 163, 255), Color.FromRgb(37, 39, 64)),
         new("mint", "Mint Aura Neon", Color.FromRgb(147, 242, 220), Color.FromRgb(26, 50, 47))
     ];
 
