@@ -22,7 +22,7 @@ internal sealed partial class MainWindow : Window
         InitializeComponent();
         LoadTheme();
         SetupAppearance();
-        installedVersion.Text = $"STOK  ·  {Installed.ToString(3)}";
+        installedVersion.Text = $"Stok  ·  {Installed.ToString(3)}";
         SourceInitialized += (_, _) =>
         {
             var handle = new WindowInteropHelper(this).Handle;
@@ -69,7 +69,7 @@ internal sealed partial class MainWindow : Window
             Diagnostics.Write($"Память игры {settings.Ram} МБ");
             pack.Save(settings);
             if (!afterUpdate && await UpdateBeforePlay()) return;
-            Report(afterUpdate ? "STOK обновлён. Проверяем сборку…" : "Проверка игровой сборки…", 0);
+            Report(afterUpdate ? $"Stok обновлён до {Installed.ToString(3)}. Проверяем сборку…" : "Проверка игровой сборки…", 0);
             var version = await pack.Install(Report);
             Report("Запуск Minecraft…", 100);
             var process = await pack.Launch(version, settings);
