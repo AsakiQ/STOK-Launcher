@@ -22,6 +22,7 @@ internal sealed partial class MainWindow : Window
         InitializeComponent();
         LoadTheme();
         SetupAppearance();
+        ContentRendered += CheckLauncherUpdate;
         SourceInitialized += (_, _) =>
         {
             var handle = new WindowInteropHelper(this).Handle;

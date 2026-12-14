@@ -21,14 +21,54 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - name: Compile and publish
-        run: dotnet publish src/STOK/STOK.csproj -c Release -r win-x64 --self-contained true -o publish
+        run: dotnet publish src/STOK/STOK.csproj -c Release -r win-x64 --self-contained true -o publish -p:Version=1.0.$env:GITHUB_RUN_NUMBER
       - name: Verify executable
         shell: pwsh
         run: |
           if (!(Test-Path publish/STOK.exe)) { throw 'EXE missing' }
           Get-FileHash publish/STOK.exe -Algorithm SHA256 | Format-List
+          $p = Start-Process ./publish/STOK.exe -PassThru
+          try {
+            for ($i=0; $i -lt 60; $i++) {
+              Start-Sleep -Milliseconds 500
+              $p.Refresh()
+              if ($p.HasExited) { throw "STOK exited with $($p.ExitCode)" }
+              if ($p.MainWindowHandle -ne 0) { break }
+            }
+            if (!$p.MainWindowHandle) { throw 'No STOK window' }
+            Start-Sleep -Seconds 3
+            if ($p.HasExited -or !$p.Responding) { throw 'Window not responding' }
+            Copy-Item publish/STOK.exe publish/staged.tmp
+            [IO.File]::Move("$pwd/publish/STOK.exe","$pwd/publish/previous.tmp")
+            [IO.File]::Move("$pwd/publish/staged.tmp","$pwd/publish/STOK.exe")
+          } finally {
+            if (!$p.HasExited) { $p.Kill(); $p.WaitForExit() }
+          }
+        env:
+          STOK_CI_TEST: '1'
       - uses: actions/upload-artifact@v4
         with:
-          name: STOK-win-x64-alpha
+          name: STOK-win-x64
           path: publish/STOK.exe
           if-no-files-found: error
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: STOK-win-x64
+      - name: Publish stable Windows launcher
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then echo "Superseded"; exit 0; fi
+          version="1.0.$GITHUB_RUN_NUMBER"
+          digest=$(sha256sum STOK.exe | cut -d' ' -f1)
+          jq -n --arg version "$version" --arg sha256 "$digest" --argjson size "$(stat -c%s STOK.exe)" '{version:$version,sha256:$sha256,size:$size}' > update.json
+          gh release create "stok-v$version" STOK.exe update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "STOK $version" --notes "Windows x64. Скачайте только STOK.exe. Обновления устанавливаются автоматически при следующем запуске. SHA-256: $digest"
