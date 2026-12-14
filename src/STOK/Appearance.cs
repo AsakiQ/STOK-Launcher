@@ -17,6 +17,14 @@ internal sealed partial class MainWindow
     private string AppearancePath => Path.Combine(pack.Root, "appearance.txt");
     private string CustomPath => Path.Combine(pack.Root, "wallpaper.bin");
 
+    private void MinimizeWindow(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
+    private void CloseWindow(object sender, RoutedEventArgs e) => Close();
+    private void ToggleWindow(object sender, RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this);
+        else SystemCommands.MaximizeWindow(this);
+    }
+
     private void SetupAppearance()
     {
         options.Click += (_, _) => settingsPanel.Visibility =
@@ -55,7 +63,13 @@ internal sealed partial class MainWindow
             if (picker.ShowDialog(this) == true) SelectBackground("Custom", picker.FileName);
         };
         Loaded += (_, _) => RefreshBackground();
-        StateChanged += (_, _) => RefreshBackground();
+        StateChanged += (_, _) =>
+        {
+            bool full = WindowState == WindowState.Maximized;
+            maximizeButton.Content = full ? "\uE923" : "\uE922";
+            maximizeButton.ToolTip = full ? "Восстановить" : "Развернуть";
+            RefreshBackground();
+        };
         sparks.SizeChanged += (_, _) => DrawSparks();
     }
 
@@ -128,15 +142,22 @@ internal sealed partial class MainWindow
         var random = new Random(71);
         for (int i = 0; i < 34; i++)
         {
-            double size = 1 + random.NextDouble() * 3;
+            double size = 2 + random.NextDouble() * 3;
             var dot = new Ellipse { Width = size, Height = size, RenderTransform = new TranslateTransform() };
             dot.SetResourceReference(Shape.FillProperty, "AccentBrush");
+            dot.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                ShadowDepth = 0, BlurRadius = 9, Color = ((NeonTheme)themePicker.SelectedItem).Accent, Opacity = 1
+            };
             Canvas.SetLeft(dot, random.NextDouble() * sparks.ActualWidth);
             Canvas.SetTop(dot, random.NextDouble() * sparks.ActualHeight);
             sparks.Children.Add(dot);
             var duration = TimeSpan.FromSeconds(4 + random.NextDouble() * 6);
             dot.RenderTransform.BeginAnimation(TranslateTransform.YProperty,
-                new DoubleAnimation(0, -70, duration) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+                new DoubleAnimation(0, -120, duration) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+            dot.RenderTransform.BeginAnimation(TranslateTransform.XProperty,
+                new DoubleAnimation(0, random.Next(-40, 41), duration / 2)
+                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
             dot.BeginAnimation(OpacityProperty, new DoubleAnimation(.08, .94, duration / 3)
                 { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
         }

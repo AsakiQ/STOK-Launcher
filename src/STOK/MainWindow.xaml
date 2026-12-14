@@ -5,7 +5,20 @@
         Title="STOK — Fantasy MC" Width="1160" Height="700" MinWidth="800" MinHeight="630"
         WindowStartupLocation="CenterScreen" Background="#0E0F12" Foreground="#F1F2F5"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="60" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False" CornerRadius="0"/>
+    </WindowChrome.WindowChrome>
     <Window.Resources>
+        <LinearGradientBrush x:Key="Panel" StartPoint="0,0" EndPoint=".45,1">
+            <GradientStop Color="#FC292B31"/>
+            <GradientStop Color="#F713151A" Offset=".44"/>
+            <GradientStop Color="#FB101115" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="Rim" StartPoint="0,0" EndPoint=".45,1">
+            <GradientStop Color="#65FFFFFF"/>
+            <GradientStop Color="#18FFFFFF" Offset=".42"/>
+            <GradientStop Color="#35FFFFFF" Offset="1"/>
+        </LinearGradientBrush>
         <SolidColorBrush x:Key="Muted" Color="#AEB2BE"/>
         <SolidColorBrush x:Key="Divider" Color="#2E3038"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#E3E4EB"/>
@@ -39,12 +52,20 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                            <Border Margin="-10,-7" CornerRadius="7" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#16FFFFFF"/><GradientStop Color="#00FFFFFF" Offset=".6"/><GradientStop Color="#22000000" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"/>
+                                              RecognizesAccessKey="True"/></Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Opacity" Value=".88"/>
+                                <Setter TargetName="Surface" Property="Background" Value="#393D45"/>
                                 <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
@@ -196,6 +217,15 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource QuietAction}">
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Background" Value="#990C0D10"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Margin" Value="3,0,0,0"/>
+        </Style>
     </Window.Resources>
     <Grid Background="#0B0C0F">
         <Grid.RowDefinitions>
@@ -203,36 +233,59 @@
             <RowDefinition/>
             <RowDefinition Height="78"/>
         </Grid.RowDefinitions>
-        <DockPanel Margin="24,0" VerticalAlignment="Center">
-            <Path Fill="{DynamicResource AccentBrush}" Data="M0,13 L13,0 H32 L25,7 H16 L10,13 Z M32,10 L19,23 H0 L7,16 H16 L22,10 Z" VerticalAlignment="Center"/>
-            <TextBlock Text="STOK" VerticalAlignment="Center" FontSize="22" FontWeight="Black" Margin="10,0,30,0"/>
-            <Button x:Name="options" DockPanel.Dock="Right" Style="{StaticResource QuietAction}">
-                <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" VerticalAlignment="Center"/><TextBlock Text="  Настройки"/></StackPanel>
-            </Button>
-            <StackPanel Orientation="Horizontal">
-                <Button x:Name="folder" Style="{StaticResource QuietAction}" Content="Папка STOK"/>
-                <Button x:Name="import" Style="{StaticResource QuietAction}" Content="Импорт ZIP" Margin="10,0"/>
-            </StackPanel>
-        </DockPanel>
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="308"/></Grid.ColumnDefinitions>
-            <Grid ClipToBounds="True" Background="{DynamicResource Atmosphere}">
-                <Image x:Name="wall" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
-                <Canvas x:Name="sparks" IsHitTestVisible="False"/>
+            <Grid Grid.RowSpan="3" ClipToBounds="True" Background="{DynamicResource Atmosphere}">
+                <Image Margin="0,0,215,0" x:Name="wall" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Canvas Margin="0,0,238,0" x:Name="sparks" IsHitTestVisible="False"/>
                 <Border>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#00000000" Offset=".58"/>
-                            <GradientStop Color="#EF08090C" Offset="1"/>
+                            <GradientStop Color="#FA090A0D"/>
+                            <GradientStop Color="#BF090A0D" Offset=".09"/>
+                            <GradientStop Color="#00090A0D" Offset=".26"/>
+                            <GradientStop Color="#00090A0D" Offset=".58"/>
+                            <GradientStop Color="#DB090A0D" Offset=".87"/>
+                            <GradientStop Color="#090A0D" Offset="1"/>
                         </LinearGradientBrush>
                     </Border.Background>
                 </Border>
-                <StackPanel VerticalAlignment="Bottom" Margin="32,0,0,28">
+                <Border>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#48090A0D"/>
+                            <GradientStop Color="#00090A0D" Offset=".35"/>
+                            <GradientStop Color="#00090A0D" Offset=".58"/>
+                            <GradientStop Color="#FA090A0D" Offset=".82"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <StackPanel VerticalAlignment="Bottom" Margin="32,0,330,104">
+                    <StackPanel.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity=".85"/></StackPanel.Effect>
                     <TextBlock Text="S T O K    /    M I N E C R A F T" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource AccentBrush}"/>
                     <TextBlock Text="Fantasy MC" FontSize="46" FontWeight="Black" Foreground="White"/>
                 </StackPanel>
             </Grid>
-            <Border Grid.Column="1" Background="#121317" BorderBrush="{StaticResource Divider}" BorderThickness="1,1,0,0">
+        <DockPanel Grid.Row="0" Margin="26,0,16,0" VerticalAlignment="Center">
+            <Path Fill="{DynamicResource AccentBrush}" Data="M0,13 L13,0 H32 L25,7 H16 L10,13 Z M32,10 L19,23 H0 L7,16 H16 L22,10 Z" VerticalAlignment="Center"/>
+            <TextBlock Text="STOK" VerticalAlignment="Center" FontSize="22" FontWeight="Black" Margin="10,0,30,0"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True" Margin="12,0,0,0">
+                <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="Свернуть" Click="MinimizeWindow"/>
+                <Button Style="{StaticResource CaptionButton}" x:Name="maximizeButton" Content="&#xE922;" ToolTip="Развернуть" Click="ToggleWindow"/>
+                <Button Style="{StaticResource CaptionButton}" Content="&#xE8BB;" ToolTip="Закрыть" Click="CloseWindow"/>
+            </StackPanel>
+            <Button WindowChrome.IsHitTestVisibleInChrome="True" x:Name="options" DockPanel.Dock="Right" Style="{StaticResource QuietAction}">
+                <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" VerticalAlignment="Center"/><TextBlock Text="  Настройки"/></StackPanel>
+            </Button>
+            <StackPanel Orientation="Horizontal">
+                <Button WindowChrome.IsHitTestVisibleInChrome="True" x:Name="folder" Style="{StaticResource QuietAction}" Content="Папка STOK"/>
+                <Button WindowChrome.IsHitTestVisibleInChrome="True" x:Name="import" Style="{StaticResource QuietAction}" Content="Импорт ZIP" Margin="10,0"/>
+            </StackPanel>
+        </DockPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="318"/></Grid.ColumnDefinitions>
+            <Border Grid.Column="1" Background="#090A0D" CornerRadius="22" Margin="0,8,18,8">
+                <Border.Effect><DropShadowEffect ShadowDepth="10" Direction="225" BlurRadius="32" Opacity=".9"/></Border.Effect>
+            </Border>
+            <Border Grid.Column="1" Margin="0,8,18,8" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Rim}" BorderThickness="1">
                 <Grid Margin="24">
                     <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <StackPanel>
@@ -250,7 +303,7 @@
                         </Button>
                     </StackPanel>
                     <StackPanel Grid.Row="1">
-                        <Button x:Name="download" Style="{StaticResource PrimaryAction}" Background="#131418" Height="46" ToolTip="Скачать или обновить сборку">
+                        <Button x:Name="download" Style="{StaticResource PrimaryAction}" Background="#1B1D22" Height="46" ToolTip="Скачать или обновить сборку">
                             <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"/><TextBlock Text="   Скачать"/></StackPanel>
                         </Button>
                         <Button x:Name="play" Style="{StaticResource PrimaryAction}" Height="54" FontSize="17" Margin="0,14,0,0">
@@ -259,7 +312,7 @@
                     </StackPanel>
                 </Grid>
             </Border>
-            <Border Grid.Column="1" x:Name="settingsPanel" Visibility="Collapsed" Background="#141519" Padding="22,14">
+            <Border Grid.Column="1" x:Name="settingsPanel" Visibility="Collapsed" Margin="0,8,18,8" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Rim}" BorderThickness="1" Padding="22,18">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="Оформление" FontSize="19" FontWeight="Bold" Margin="0,0,0,10"/>
@@ -271,7 +324,7 @@
                             <Button x:Name="plain" Style="{StaticResource QuietAction}" Content="Графит" Margin="0,0,4,0"/>
                             <Button x:Name="choose" Style="{StaticResource QuietAction}" Content="Свой файл" Margin="4,0,0,0"/>
                         </UniformGrid>
-                        <CheckBox x:Name="motion" Foreground="White" Content="Анимация фона" Margin="0,14"/>
+                        <CheckBox x:Name="motion" Foreground="White" Content="Огоньки и анимация GIF" ToolTip="На Луне и Закате движутся огоньки. Для GIF включается воспроизведение." Margin="0,14"/>
                         <TextBlock Text="Память игры, МБ" Foreground="{StaticResource Muted}" Margin="0,0,0,6"/>
                         <TextBox x:Name="ram" Text="6144" MaxLength="5"/>
                         <Button x:Name="done" Style="{StaticResource PrimaryAction}" Content="Готово" Margin="0,16,0,0"/>
@@ -279,7 +332,7 @@
                 </ScrollViewer>
             </Border>
         </Grid>
-        <StackPanel Grid.Row="2" Margin="24,10,24,0">
+        <StackPanel Grid.Row="2" Margin="30,10,30,0">
             <DockPanel><TextBlock x:Name="stateLabel" Text="Ожидание" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/><TextBlock x:Name="percent" Text="0%" HorizontalAlignment="Right"/></DockPanel>
             <ProgressBar x:Name="progress" Height="4" Margin="0,7"/>
             <TextBlock x:Name="status" Foreground="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>

@@ -40,7 +40,7 @@ internal sealed partial class MainWindow : Window
         catch (UnauthorizedAccessException) { }
         catch (System.Text.Json.JsonException) { }
 
-        status.Text = "Введите никнейм, чтобы установить сборку или запустить игру.";
+        status.Text = string.IsNullOrWhiteSpace(nick.Text) ? "Введите никнейм для запуска игры." : "При запуске STOK проверит обновления сборки.";
         download.Click += async (_, _) => await Run("Установка", async () =>
         {
             var settings = Dispatcher.Invoke(ReadSettings);
@@ -138,6 +138,7 @@ internal sealed partial class MainWindow : Window
         Resources["OrbitGlow"] = new RadialGradientBrush(Tint(accent, 65), Tint(accent, 0));
 
         if (!themeInitialized) return;
+        DrawSparks();
         try
         {
             Directory.CreateDirectory(pack.Root);
