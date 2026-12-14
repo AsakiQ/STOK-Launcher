@@ -45,7 +45,7 @@ internal sealed partial class MainWindow
             if (File.Exists(AppearancePath))
             {
                 var lines = File.ReadAllLines(AppearancePath);
-                if (lines.FirstOrDefault() is "Moon" or "Sunset" or "Night" or "Noir" or "Plain" or "Custom")
+                if (lines.FirstOrDefault() is "Moon" or "Sunset" or "CC" or "Plain" or "Custom")
                     background = lines[0];
                 motion.IsChecked = lines.ElementAtOrDefault(1) != "False";
             }
@@ -55,8 +55,7 @@ internal sealed partial class MainWindow
 
         moon.Click += (_, _) => SelectBackground("Moon");
         sunset.Click += (_, _) => SelectBackground("Sunset");
-        night.Click += (_, _) => SelectBackground("Night");
-        noir.Click += (_, _) => SelectBackground("Noir");
+        ccWallpaper.Click += (_, _) => SelectBackground("CC");
         plain.Click += (_, _) => SelectBackground("Plain");
         motion.Click += (_, _) => SelectBackground(background);
         choose.Click += (_, _) =>
