@@ -70,3 +70,8 @@ jobs:
           version="1.0.$GITHUB_RUN_NUMBER"
           digest=$(sha256sum STOK.exe | cut -d' ' -f1)
           gh release create "stok-v$version" STOK.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "STOK $version" --notes "Windows x64. Кнопка «Играть» проверяет версию STOK перед проверкой сборки. Установка обновления по подтверждению. SHA-256: $digest"
+          if [ "$(gh api repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA --jq '.parents[0].sha')" = "4c3041c9eea641666320135fcef6fd264d44bcb5" ] && [ "$GITHUB_EVENT_NAME" = push ]; then
+            tag="stok-v$version"
+            gh release view "$tag" --json assets --jq '.assets[] | select(.name=="STOK.exe") | .digest' --repo "$GITHUB_REPOSITORY" | grep -Fx "sha256:$digest"
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest --notes "Windows x64. После обновления через «Играть» отображается установленная версия Stok. Сохранены логотип с Куроми и скруглённые углы. SHA-256: $digest"
+          fi
