@@ -1,0 +1,39 @@
+name: Stok Fantasy 1.13.4 mirror
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fantasy-mirror.yml', 'tools/pack_mirror.py']
+permissions:
+  contents: read
+jobs:
+  mirror:
+    if: github.repository == 'AsakiQ/STOK-Launcher' && github.event.before == 'f9b4342a4d8f2a7d752a9abb5fee243c7a86bda9'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify original archives and assemble distribution
+        run: python3 tools/pack_mirror.py
+      - name: Publish pack separately from launcher updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=stok-fantasy-1.13.4
+          files=(base.mrpack Stok-Fantasy-1.13.4.zip)
+          echo 'Fantasy MC NeoForge 1.13.4 · Minecraft 1.21.1 · NeoForge 21.1.265' > notes.md
+          echo ' ' >> notes.md
+          echo 'Файлы сборки для Stok. Лаунчер устанавливает их автоматически. Пять дополнений размещены в [stok-addons-v1](https://github.com/AsakiQ/STOK-Launcher/releases/tag/stok-addons-v1).' >> notes.md
+          echo >> notes.md
+          sed -n '/^## Авторы и ссылки/,$p' README.md >> notes.md
+          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --draft --title "Stok · Fantasy MC 1.13.4" --notes-file notes.md
+          for f in "${files[@]}"; do
+            digest=$(sha256sum "$f" | cut -d' ' -f1)
+            echo "$f $digest"
+            gh release view "$tag" --json assets --jq ".assets[] | select(.name==\"$f\") | .digest" | grep -Fx "sha256:$digest"
+          done
+          gh release edit "$tag" --draft=false --latest=false
