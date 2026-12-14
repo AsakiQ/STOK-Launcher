@@ -45,7 +45,7 @@ internal sealed partial class MainWindow
             if (File.Exists(AppearancePath))
             {
                 var lines = File.ReadAllLines(AppearancePath);
-                if (lines.FirstOrDefault() is "Moon" or "Sunset" or "CC" or "Plain" or "Custom")
+                if (lines.FirstOrDefault() is "Moon" or "Sunset" or "CC" or "Shadow" or "Plain" or "Custom")
                     background = lines[0];
                 motion.IsChecked = lines.ElementAtOrDefault(1) != "False";
             }
@@ -55,6 +55,7 @@ internal sealed partial class MainWindow
 
         moon.Click += (_, _) => SelectBackground("Moon");
         sunset.Click += (_, _) => SelectBackground("Sunset");
+        shadowWallpaper.Click += (_, _) => SelectBackground("Shadow");
         ccWallpaper.Click += (_, _) => SelectBackground("CC");
         plain.Click += (_, _) => SelectBackground("Plain");
         motion.Click += (_, _) => SelectBackground(background);
@@ -162,7 +163,7 @@ internal sealed class WeatherLayer : FrameworkElement
     public void ShowScene(string? key)
     {
         // Moon is the legacy key for the snow landscape.
-        scene = key is "Moon" or "Sunset" or "CC" ? key : null;
+        scene = key is "Moon" or "Sunset" or "CC" or "Shadow" ? key : null;
         timer.Stop();
         clock.Reset();
         if (scene != null) { clock.Start(); timer.Start(); }
@@ -183,6 +184,8 @@ internal sealed class WeatherLayer : FrameworkElement
     private static readonly Brush Snow = Glow(Color.FromRgb(128, 137, 149), .56);
     private static readonly Brush Firefly = Glow(Colors.White, .05);
     private static readonly Brush Ember = Glow(Color.FromRgb(255, 166, 52), .06);
+    private static readonly Brush Violet = Glow(Color.FromRgb(170, 82, 255), .05);
+    private static readonly Brush Mist = Glow(Color.FromRgb(135, 67, 241), .01);
     private static readonly Brush Sun = Glow(Color.FromRgb(255, 210, 94), .25);
     private static readonly Brush Moonlight = Glow(Color.FromRgb(231, 240, 255), .26);
 
@@ -190,14 +193,26 @@ internal sealed class WeatherLayer : FrameworkElement
     {
         double w = ActualWidth, h = ActualHeight, t = clock.Elapsed.TotalSeconds;
         if (scene == null || w <= 0 || h <= 0) return;
-        bool snow = scene == "Moon", night = scene == "CC";
-        if (!snow)
+        bool snow = scene == "Moon", night = scene == "CC", shadow = scene == "Shadow";
+        if (shadow)
+        {
+            for (int i = 0; i < 7; i++)
+            {
+                double phase = i * 2.4 + t * .38;
+                var center = new Point(w * (i / 6d + .09 * Math.Sin(phase)),
+                                       h * (.71 + .11 * Math.Cos(phase * 1.3)));
+                dc.PushOpacity(.16 + .07 * Math.Sin(phase));
+                dc.DrawEllipse(Mist, null, center, w * .32, h * .14);
+                dc.Pop();
+            }
+        }
+        else if (!snow)
         {
             // Match the wallpaper's centered UniformToFill crop.
-            double aspect = night ? 1920d / 1080 : 1586d / 992;
+            double aspect = 16d / 9;
             double width = Math.Max(w, h * aspect), height = width / aspect;
             var center = new Point(w / 2 + width * (night ? .245 : .01),
-                                   h / 2 + height * (night ? -.406 : -.27));
+                                   h / 2 + height * (night ? -.406 : -.30));
             double radius = width * (night ? .28 : .23);
             dc.PushOpacity(.20 + .11 * Math.Sin(t * 1.24) + .035 * Math.Sin(t * 2.71));
             dc.DrawEllipse(night ? Moonlight : Sun, null, center, radius, radius);
@@ -222,10 +237,16 @@ internal sealed class WeatherLayer : FrameworkElement
                 double progress = (y + t * (.053 + .081 * d)) % 1;
                 double top = night ? y * h + 26 * Math.Cos(t * .62 + phase) : h * (.98 - .83 * progress);
                 double alpha = .52 + .46 * Math.Sin(t * (1.3 + d) + phase);
-                var point = new Point(x * w + drift * (night ? 38 : 17), top);
+                double left = x * w + drift * (night ? 38 : 17);
+                if (shadow)
+                {
+                    left += (x < .5 ? -1 : 1) * progress * w * .14;
+                    if (top < h * .48 && Math.Abs(left - w * .5) < w * .18) continue;
+                }
+                var point = new Point(left, top);
                 dc.PushOpacity(night ? alpha : alpha * Math.Sin(progress * Math.PI));
-                dc.DrawEllipse(night ? Firefly : Ember, null, point, size * 3, size * 3);
-                dc.DrawEllipse(night ? Brushes.White : Brushes.LightGoldenrodYellow, null, point, size * .7, size * .78);
+                dc.DrawEllipse(shadow ? Violet : night ? Firefly : Ember, null, point, size * 3, size * 3);
+                dc.DrawEllipse(shadow ? Brushes.Lavender : night ? Brushes.White : Brushes.LightGoldenrodYellow, null, point, size * .7, size * (shadow ? 1.45 : .78));
             }
             dc.Pop();
         }

@@ -366,14 +366,15 @@
                         <TextBlock Text="Оформление" FontSize="19" FontWeight="Bold" Margin="0,0,0,10"/>
                         <ComboBox x:Name="themePicker" Style="{StaticResource ThemePicker}" Height="36" SelectionChanged="ChangeTheme"/>
                         <TextBlock Text="Фон" Margin="0,12,0,6" Foreground="{StaticResource Muted}"/>
-                        <Button x:Name="ccWallpaper" Style="{StaticResource QuietAction}" Content="C.C.  ·  Лунная ночь" Margin="0,0,0,6"/>
                         <Button x:Name="moon" Style="{StaticResource QuietAction}" Content="Снежная пустошь" Margin="0,0,0,6"/>
+                        <Button x:Name="ccWallpaper" Style="{StaticResource QuietAction}" Content="C.C.  ·  Лунная ночь" Margin="0,0,0,6"/>
+                        <Button x:Name="shadowWallpaper" Style="{StaticResource QuietAction}" Content="Solo Leveling  ·  Монарх теней" Margin="0,0,0,6"/>
                         <UniformGrid Columns="2">
                             <Button x:Name="sunset" Style="{StaticResource QuietAction}" Content="Закат" Margin="0,0,4,6"/>
                             <Button x:Name="plain" Style="{StaticResource QuietAction}" Content="Графит" Margin="4,0,0,6"/>
                         </UniformGrid>
                         <Button x:Name="choose" Style="{StaticResource QuietAction}" Content="Свой файл"/>
-                        <CheckBox x:Name="motion" Foreground="White" Content="Анимация фона и GIF" ToolTip="Снег, светлячки или искры в зависимости от фона. Графит остаётся статичным." Margin="0,14"/>
+                        <CheckBox x:Name="motion" Foreground="White" Content="Анимация фона и GIF" ToolTip="Снег, светлячки, искры или фиолетовый туман в зависимости от фона. Графит остаётся статичным." Margin="0,14"/>
                         <TextBlock Text="Память игры, МБ" Foreground="{StaticResource Muted}" Margin="0,0,0,6"/>
                         <TextBox x:Name="ram" Text="6144" MaxLength="5"/>
                         <Button x:Name="done" Style="{StaticResource PrimaryAction}" Content="Готово" Margin="0,16,0,0"/>
