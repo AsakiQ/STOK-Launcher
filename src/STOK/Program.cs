@@ -4,16 +4,12 @@ using System.IO.Compression;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Diagnostics;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.ProcessBuilder;
 using CmlLib.Core.Installer.NeoForge;
-using Microsoft.Win32;
 
 namespace STOK;
 
@@ -25,106 +21,6 @@ internal static class Program
         using var mutex = new System.Threading.Mutex(true, "STOK-Launcher-Local", out bool first);
         if (!first) { MessageBox.Show("STOK уже открыт."); return; }
         new Application().Run(new MainWindow());
-    }
-}
-
-internal sealed class MainWindow : Window
-{
-    readonly TextBox nick = new() { MaxLength = 16 };
-    readonly TextBox ram = new() { Text = "6144" };
-    readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
-    readonly ProgressBar progress = new() { Height = 7, Minimum = 0, Maximum = 100 };
-    readonly Button download = new() { Content = "ЗАГРУЗИТЬ / ОБНОВИТЬ" };
-    readonly Button play = new() { Content = "ИГРАТЬ" };
-    readonly Button import = new() { Content = "Импорт дополнений ZIP" };
-    readonly Pack pack = new();
-    Process? game;
-    bool busy;
-
-    public MainWindow()
-    {
-        Title = "STOK — Fantasy MC";
-        Width = 680; Height = 520; MinWidth = 560; MinHeight = 500;
-        WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        Background = Brush("#121A16"); Foreground = Brush("#E5EBDD");
-        FontFamily = new FontFamily("Segoe UI");
-        var panel = new StackPanel { Margin = new Thickness(36) };
-        Content = panel;
-        panel.Children.Add(new TextBlock { Text = "S T O K", FontSize = 46, FontWeight = FontWeights.Bold, Foreground = Brush("#B7DA91") });
-        panel.Children.Add(new TextBlock { Text = "FANTASY MC  •  1.21.1  •  PRIVATE SERVER", FontSize = 14, Margin = new Thickness(0,0,0,22) });
-        AddField(panel, "Никнейм игрока", nick);
-        AddField(panel, "Оперативная память (МБ)", ram);
-        foreach (var b in new[] { download, play, import })
-        {
-            b.Margin = new Thickness(0,8,0,0); b.Padding = new Thickness(10);
-            b.FontWeight = FontWeights.SemiBold; b.Background = Brush(b == play ? "#B7DA91" : "#D8E2CF"); b.Foreground = Brush("#142017");
-            panel.Children.Add(b);
-        }
-        progress.Margin = new Thickness(0,16,0,8); panel.Children.Add(progress); panel.Children.Add(status);
-        var folder = new Button { Content = "Открыть папку игры", Margin = new Thickness(0,10,0,0) };
-        folder.Click += (_,_) => { Directory.CreateDirectory(pack.Root); Process.Start(new ProcessStartInfo(pack.Root) { UseShellExecute = true }); };
-        panel.Children.Add(folder);
-        try
-        {
-            var s = pack.Settings();
-            nick.Text = s.Nick; ram.Text = s.Ram.ToString();
-        } catch { }
-        status.Text = "Готов к установке. Используйте Minecraft Java Edition на законных основаниях.";
-        download.Click += async (_,_) => await Run(async () =>
-        {
-            var s = Dispatcher.Invoke(ReadSettings); pack.Save(s);
-            await pack.Install(Report);
-            Report("Сборка установлена. Можно играть.", 100);
-        });
-        import.Click += async (_,_) =>
-        {
-            var dlg = new OpenFileDialog { Filter = "ZIP архив|*.zip" };
-            if (dlg.ShowDialog() == true) await Run(async () =>
-            {
-                await pack.Import(dlg.FileName);
-                Report("Дополнения проверены. Нажмите «Загрузить / обновить».", 100);
-            });
-        };
-        play.Click += async (_,_) => await Run(async () =>
-        {
-            var s = Dispatcher.Invoke(ReadSettings); pack.Save(s);
-            var version = await pack.Install(Report);
-            Report("Запуск Minecraft…", 100);
-            game = await pack.Launch(version, s);
-            game.EnableRaisingEvents = true;
-            game.Exited += (_,_) => Dispatcher.BeginInvoke(new Action(() => { if (!busy) SetButtons(true); status.Text = "Игра завершена. При ошибке проверьте logs/latest.log."; }));
-            Report("Minecraft запущен.", 100);
-        });
-        Closing += (_,e) => { if (busy) { e.Cancel = true; MessageBox.Show("Дождитесь завершения операции."); } };
-    }
-    static SolidColorBrush Brush(string s) => (SolidColorBrush)new BrushConverter().ConvertFromString(s)!;
-    static void AddField(StackPanel p, string label, TextBox field)
-    {
-        p.Children.Add(new TextBlock { Text = label, Margin = new Thickness(0,4,0,3) });
-        field.Padding = new Thickness(8); field.FontSize = 15; p.Children.Add(field);
-    }
-    PlayerSettings ReadSettings()
-    {
-        if (!Regex.IsMatch(nick.Text, "^[A-Za-z0-9_]{3,16}$")) throw new Exception("Ник: 3–16 латинских букв, цифр или _.");
-        if (!int.TryParse(ram.Text, out int mb) || mb < 4096 || mb > 32768) throw new Exception("Укажите от 4096 до 32768 МБ с учётом памяти ПК.");
-        return new(nick.Text, mb);
-    }
-    void SetButtons(bool enabled) { download.IsEnabled = play.IsEnabled = import.IsEnabled = enabled; }
-    void Report(string message, double value)
-    {
-        Dispatcher.Invoke(() => { status.Text = message; progress.Value = Math.Clamp(value, 0, 100); });
-    }
-    async Task Run(Func<Task> action)
-    {
-        if (busy || (game != null && !game.HasExited)) return;
-        busy = true; SetButtons(false);
-        try { await Task.Run(action); }
-        catch (Exception e)
-        {
-            status.Text = e.Message;
-            try { Directory.CreateDirectory(pack.Root); File.AppendAllText(Path.Combine(pack.Root, "launcher.log"), DateTime.Now + " " + e + Environment.NewLine); } catch { }
-        }
-        finally { busy = false; SetButtons(game == null || game.HasExited); }
     }
 }
 
