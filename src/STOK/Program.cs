@@ -16,13 +16,19 @@ namespace STOK;
 internal static class Program
 {
     [STAThread]
-    public static void Main()
+    public static void Main(string[] args)
     {
-        using var mutex = new System.Threading.Mutex(true, "STOK-Launcher-Local", out bool first);
-        if (!first) { MessageBox.Show("STOK уже открыт."); return; }
+        bool resume = args is ["--resume-play"];
+        using var mutex = new System.Threading.Mutex(false, "STOK-Launcher-Local");
+        try
+        {
+            if (!mutex.WaitOne(resume ? 20000 : 0)) { MessageBox.Show("STOK уже открыт."); return; }
+        }
+        catch (AbandonedMutexException) { /* The previous instance closed unexpectedly. */ }
         Diagnostics.Start();
-        try { new Application().Run(new MainWindow()); }
+        try { new Application().Run(new MainWindow(resume)); }
         catch (Exception ex) { Diagnostics.Error("Запуск STOK", ex); throw; }
+        finally { mutex.ReleaseMutex(); }
     }
 }
 
@@ -139,9 +145,14 @@ internal sealed class Pack
             var path=S(f,"path");
             if(!Allowed(path)) throw new IOException("Неизвестный путь модпака: "+path);
             var target=Safe(Game,path);
-            report("Модпак: "+Path.GetFileName(path),5+65.0*done++/Math.Max(1,managed.Length));
+            double position = 5 + 65.0 * done++ / Math.Max(1, managed.Length);
+            report("Проверка мода · " + Path.GetFileName(path), position);
             var hash=S(f.GetProperty("hashes"),"sha512");
-            if (!Match(target,"SHA512",hash)) await FetchAny(f.GetProperty("downloads").EnumerateArray().Select(x=>x.GetString()!),target,"SHA512",hash);
+            if (!Match(target,"SHA512",hash))
+            {
+                report("Загрузка мода · " + Path.GetFileName(path), position);
+                await FetchAny(f.GetProperty("downloads").EnumerateArray().Select(x=>x.GetString()!),target,"SHA512",hash);
+            }
             next[path]=Hash(target,"SHA256");
         }
         report("Проверка конфигурации сборки…", 70);
@@ -166,6 +177,7 @@ internal sealed class Pack
                 var cached=Safe(Cache,"addons/"+name);
                 if (!Match(cached,"SHA256",hash))
                 {
+                    report("Загрузка дополнения · " + name, 76);
                     var urls=a.GetProperty("urls").EnumerateArray().Select(x=>x.GetString()!).ToList();
                     try
                     {
@@ -176,6 +188,7 @@ internal sealed class Pack
                     try { await FetchAny(urls,cached,"SHA256",hash); }
                     catch { missing.Add(name); continue; }
                 }
+                report("Установка дополнения · " + name, 77);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!); File.Copy(cached,target,true);
             }
             next[path]=hash;

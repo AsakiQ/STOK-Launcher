@@ -352,7 +352,7 @@
                     </StackPanel>
                     <Button Grid.Row="1" x:Name="play" Height="78" Cursor="Hand"
                             automation:AutomationProperties.Name="Играть"
-                            ToolTip="Проверить файлы, установить обновления сборки и запустить Minecraft">
+                            ToolTip="Проверить версию STOK и файлы сборки, затем запустить Minecraft">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Grid Background="Transparent">

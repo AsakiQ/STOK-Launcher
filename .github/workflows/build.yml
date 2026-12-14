@@ -69,4 +69,4 @@ jobs:
           if [ "$head" != "$GITHUB_SHA" ]; then echo "Superseded"; exit 0; fi
           version="1.0.$GITHUB_RUN_NUMBER"
           digest=$(sha256sum STOK.exe | cut -d' ' -f1)
-          gh release create "stok-v$version" STOK.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "STOK $version" --notes "Windows x64. Проверка обновлений вручную в настройках. SHA-256: $digest"
+          gh release create "stok-v$version" STOK.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "STOK $version" --notes "Windows x64. Кнопка «Играть» проверяет версию STOK перед проверкой сборки. Установка обновления по подтверждению. SHA-256: $digest"

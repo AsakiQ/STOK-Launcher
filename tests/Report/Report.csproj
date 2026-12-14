@@ -5,5 +5,5 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../../src/STOK/Diagnostics.cs" Link="Diagnostics.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../../src/STOK/Diagnostics.cs" Link="Diagnostics.cs"/><Compile Include="../../src/STOK/ReleaseInfo.cs" Link="ReleaseInfo.cs"/></ItemGroup>
 </Project>
