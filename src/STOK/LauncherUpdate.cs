@@ -1,6 +1,5 @@
-using System.IO;
+using System.Diagnostics;
 using System.Net.Http;
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows;
 
@@ -8,83 +7,67 @@ namespace STOK;
 
 internal sealed partial class MainWindow
 {
-    private async void CheckLauncherUpdate(object? sender, EventArgs e)
+    private static readonly Version Installed = typeof(MainWindow).Assembly.GetName().Version!;
+    private static readonly HttpClient Releases = new()
     {
-        ContentRendered -= CheckLauncherUpdate;
-        if (Environment.GetEnvironmentVariable("STOK_CI_TEST") == "1") return;
+        Timeout = TimeSpan.FromSeconds(12),
+        MaxResponseContentBufferSize = 1024 * 1024
+    };
+    private Version? available;
+
+    private async void CheckLauncherUpdate(object sender, RoutedEventArgs e)
+    {
+        checkUpdate.IsEnabled = false;
+        releasePage.Visibility = Visibility.Collapsed;
+        available = null;
+        updateResult.Text = "Проверяем версию на GitHub…";
         try
         {
-            if (await Task.Run(LauncherUpdate.InstallAsync) && !busy)
-                status.Text = "STOK обновлён. Новая версия откроется при следующем запуске.";
-        }
-        catch (Exception ex)
-        {
-            try
-            {
-                Directory.CreateDirectory(pack.Root);
-                File.WriteAllText(Path.Combine(pack.Root, "update.log"), $"{DateTime.Now:g} {ex.Message}");
-            }
-            catch (Exception) { /* A read-only folder must not prevent launch. */ }
-        }
-    }
-}
-
-internal static class LauncherUpdate
-{
-    private const string Releases = "https://github.com/AsakiQ/STOK-Launcher/releases/";
-    private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMinutes(5) };
-
-    public static async Task<bool> InstallAsync()
-    {
-        string exe = Environment.ProcessPath!;
-        string backup = exe + ".stok-previous";
-        if (File.Exists(backup)) File.Delete(backup);
-        using var check = new CancellationTokenSource(TimeSpan.FromSeconds(12));
-        using var doc = JsonDocument.Parse(await Client.GetByteArrayAsync(
-            Releases + "latest/download/update.json", check.Token));
-        var metadata = doc.RootElement;
-        var version = Version.Parse(metadata.GetProperty("version").GetString()!);
-        var current = typeof(LauncherUpdate).Assembly.GetName().Version!;
-        if (version.Revision >= 0 || version.Build < 0 || version <= current) return false;
-        long size = metadata.GetProperty("size").GetInt64();
-        var digest = Convert.FromHexString(metadata.GetProperty("sha256").GetString()!);
-        if (size is < 1 or > 314572800 || digest.Length != 32)
-            throw new InvalidDataException("Invalid update metadata");
-
-        string temp = exe + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-        var token = timeout.Token;
-        try
-        {
-            using var response = await Client.GetAsync(Releases + $"download/stok-v{version}/STOK.exe",
-                HttpCompletionOption.ResponseHeadersRead, token);
+            using var request = new HttpRequestMessage(HttpMethod.Get,
+                "https://api.github.com/repos/AsakiQ/STOK-Launcher/releases/latest");
+            request.Headers.UserAgent.ParseAdd($"STOK/{Installed.ToString(3)}");
+            using var response = await Releases.SendAsync(request);
             response.EnsureSuccessStatusCode();
-            await using var source = await response.Content.ReadAsStreamAsync(token);
-            await using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.ReadWrite,
-                FileShare.None, 81920, FileOptions.Asynchronous))
+            using var json = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync());
+            var root = json.RootElement;
+            var tag = root.GetProperty("tag_name").GetString();
+            if (tag == null || !tag.StartsWith("stok-v", StringComparison.Ordinal) ||
+                !Version.TryParse(tag[6..], out var version) || version.Build < 0 ||
+                version.Revision >= 0 || tag != $"stok-v{version}" ||
+                !root.GetProperty("assets").EnumerateArray().Any(a => a.GetProperty("name").GetString() == "STOK.exe"))
             {
-                var buffer = new byte[81920];
-                int n;
-                while ((n = await source.ReadAsync(buffer, token)) > 0)
-                {
-                    if (file.Position + n > size) throw new InvalidDataException("Oversized download");
-                    await file.WriteAsync(buffer.AsMemory(0, n), token);
-                }
-                if (file.Length != size) throw new InvalidDataException("Incomplete download");
-                file.Position = 0;
-                if (!CryptographicOperations.FixedTimeEquals(await SHA256.HashDataAsync(file, token), digest))
-                    throw new InvalidDataException("SHA-256 mismatch");
-                file.Flush(true);
+                updateResult.Text = "Нет подходящего выпуска STOK для Windows.";
+                return;
             }
-            // Keep the running image available until the replacement succeeds.
-            Application.Current.Dispatcher.Invoke(() =>
+            if (version <= new Version(1, 0, 14))
             {
-                File.Move(exe, backup);
-                try { File.Move(temp, exe); }
-                catch { File.Move(backup, exe); throw; }
-            });
-            return true;
+                updateResult.Text = "Нового проверенного выпуска пока нет. Версию 1.0.14 не устанавливайте.";
+                return;
+            }
+            if (version <= Installed)
+            {
+                updateResult.Text = "Обновлений нет.";
+                return;
+            }
+            available = version;
+            updateResult.Text = $"Доступна версия {version}. Установка вручную.";
+            releasePage.Visibility = Visibility.Visible;
         }
-        finally { File.Delete(temp); }
+        catch (OperationCanceledException) { updateResult.Text = "GitHub не ответил. Повторите позже."; }
+        catch (HttpRequestException) { updateResult.Text = "Не удалось связаться с GitHub. Повторите позже."; }
+        catch (Exception) { updateResult.Text = "Не удалось прочитать данные выпуска."; }
+        finally { checkUpdate.IsEnabled = true; }
+    }
+
+    private void OpenReleasePage(object sender, RoutedEventArgs e)
+    {
+        if (available == null) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(
+                $"https://github.com/AsakiQ/STOK-Launcher/releases/tag/stok-v{available}")
+                { UseShellExecute = true });
+        }
+        catch (Exception) { updateResult.Text = "Не удалось открыть браузер."; }
     }
 }
