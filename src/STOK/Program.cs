@@ -20,7 +20,9 @@ internal static class Program
     {
         using var mutex = new System.Threading.Mutex(true, "STOK-Launcher-Local", out bool first);
         if (!first) { MessageBox.Show("STOK уже открыт."); return; }
-        new Application().Run(new MainWindow());
+        Diagnostics.Start();
+        try { new Application().Run(new MainWindow()); }
+        catch (Exception ex) { Diagnostics.Error("Запуск STOK", ex); throw; }
     }
 }
 
@@ -65,6 +67,8 @@ internal sealed class Pack
         if (Match(target,alg,hash)) return;
         if (!Uri.TryCreate(url,UriKind.Absolute,out var uri) || uri.Scheme != "https") throw new InvalidDataException("Требуется HTTPS");
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        var label = Diagnostics.FileLabel(target);
+        Diagnostics.Write($"Загрузка · {label}");
         var tmp = target + ".part";
         try
         {
@@ -76,13 +80,14 @@ internal sealed class Pack
             }
             if (!Match(tmp,alg,hash)) throw new IOException("Не совпадает контрольная сумма: " + Path.GetFileName(target));
             File.Move(tmp,target,true);
+            Diagnostics.Write($"Проверено · {label}");
         }
         finally { if (File.Exists(tmp)) File.Delete(tmp); }
     }
     async Task FetchAny(IEnumerable<string> urls,string target,string alg,string hash)
     {
         Exception? last = null;
-        foreach (var url in urls) try { await Fetch(url,target,alg,hash); return; } catch (Exception e) { last=e; }
+        foreach (var url in urls) try { await Fetch(url,target,alg,hash); return; } catch (Exception e) { Diagnostics.Error("Загрузка " + Diagnostics.FileLabel(target), e); last=e; }
         throw new IOException("Не удалось скачать " + Path.GetFileName(target),last);
     }
     static void CopyEntry(ZipArchiveEntry entry, string path)
@@ -113,11 +118,13 @@ internal sealed class Pack
         var m = manifest.RootElement;
         if (m.GetProperty("schema").GetInt32()!=1) throw new IOException("Обновите лаунчер.");
         var mc=S(m,"minecraft"); var neo=S(m,"neoforge");
+        report("Получение версии Fantasy MC…", 1);
         using var version = await Json(Api+"version/"+Uri.EscapeDataString(S(m,"baseVersion")));
         var files=version.RootElement.GetProperty("files").EnumerateArray().ToArray();
         var mr=files.FirstOrDefault(x=>S(x,"filename").EndsWith(".mrpack",StringComparison.OrdinalIgnoreCase));
         if (mr.ValueKind==JsonValueKind.Undefined) throw new IOException("Не найден базовый .mrpack.");
         var archivePath=Path.Combine(Cache,"base.mrpack");
+        report("Проверка архива Fantasy MC…", 3);
         await Fetch(S(mr,"url"),archivePath,"SHA512",S(mr.GetProperty("hashes"),"sha512"));
         using var zip=ZipFile.OpenRead(archivePath);
         using var index=JsonDocument.Parse((zip.GetEntry("modrinth.index.json") ?? throw new IOException("Нет индекса модпака")).Open());
@@ -137,6 +144,7 @@ internal sealed class Pack
             if (!Match(target,"SHA512",hash)) await FetchAny(f.GetProperty("downloads").EnumerateArray().Select(x=>x.GetString()!),target,"SHA512",hash);
             next[path]=Hash(target,"SHA256");
         }
+        report("Проверка конфигурации сборки…", 70);
         foreach (var prefix in new[]{"overrides/","client-overrides/"})
         foreach (var entry in zip.Entries.Where(e=>e.FullName.StartsWith(prefix,StringComparison.Ordinal)&&!e.FullName.EndsWith('/')))
         {
@@ -148,6 +156,7 @@ internal sealed class Pack
                 CopyEntry(entry,target); next[path]=Hash(target,"SHA256");
             }
         }
+        report("Проверка дополнений…", 74);
         var missing=new List<string>();
         foreach(var a in m.GetProperty("addons").EnumerateArray())
         {
@@ -182,6 +191,7 @@ internal sealed class Pack
         var launcher=new MinecraftLauncher(new MinecraftPath(Game));
         var installer=new NeoForgeInstaller(launcher);
         var installed=await installer.Install(mc,neo);
+        report("Проверка файлов Minecraft…", 90);
         await launcher.InstallAsync(installed);
         AtomicText(State,JsonSerializer.Serialize(next));
         return installed;

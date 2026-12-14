@@ -17,6 +17,7 @@ internal sealed partial class MainWindow
 
     private async void CheckLauncherUpdate(object sender, RoutedEventArgs e)
     {
+        Diagnostics.Write("Проверка версии STOK");
         checkUpdate.IsEnabled = false;
         releasePage.Visibility = Visibility.Collapsed;
         available = null;
@@ -53,10 +54,10 @@ internal sealed partial class MainWindow
             updateResult.Text = $"Доступна версия {version}. Установка вручную.";
             releasePage.Visibility = Visibility.Visible;
         }
-        catch (OperationCanceledException) { updateResult.Text = "GitHub не ответил. Повторите позже."; }
-        catch (HttpRequestException) { updateResult.Text = "Не удалось связаться с GitHub. Повторите позже."; }
-        catch (Exception) { updateResult.Text = "Не удалось прочитать данные выпуска."; }
-        finally { checkUpdate.IsEnabled = true; }
+        catch (OperationCanceledException ex) { Diagnostics.Error("Обновление STOK", ex); updateResult.Text = "GitHub не ответил. Повторите позже."; }
+        catch (HttpRequestException ex) { Diagnostics.Error("Обновление STOK", ex); updateResult.Text = "Не удалось связаться с GitHub. Повторите позже."; }
+        catch (Exception ex) { Diagnostics.Error("Обновление STOK", ex); updateResult.Text = "Не удалось прочитать данные выпуска."; }
+        finally { Diagnostics.Write(updateResult.Text); checkUpdate.IsEnabled = true; }
     }
 
     private void OpenReleasePage(object sender, RoutedEventArgs e)
@@ -68,6 +69,6 @@ internal sealed partial class MainWindow
                 $"https://github.com/AsakiQ/STOK-Launcher/releases/tag/stok-v{available}")
                 { UseShellExecute = true });
         }
-        catch (Exception) { updateResult.Text = "Не удалось открыть браузер."; }
+        catch (Exception ex) { Diagnostics.Error("Обновление STOK", ex); updateResult.Text = "Не удалось открыть браузер."; }
     }
 }
