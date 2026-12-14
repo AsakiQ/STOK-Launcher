@@ -27,6 +27,11 @@ internal sealed partial class MainWindow
                 "https://api.github.com/repos/AsakiQ/STOK-Launcher/releases/latest");
             request.Headers.UserAgent.ParseAdd($"STOK/{Installed.ToString(3)}");
             using var response = await Releases.SendAsync(request);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                updateResult.Text = "Нет опубликованных обновлений.";
+                return;
+            }
             response.EnsureSuccessStatusCode();
             using var json = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync());
             var root = json.RootElement;
@@ -36,12 +41,7 @@ internal sealed partial class MainWindow
                 version.Revision >= 0 || tag != $"stok-v{version}" ||
                 !root.GetProperty("assets").EnumerateArray().Any(a => a.GetProperty("name").GetString() == "STOK.exe"))
             {
-                updateResult.Text = "Нет подходящего выпуска STOK для Windows.";
-                return;
-            }
-            if (version <= new Version(1, 0, 14))
-            {
-                updateResult.Text = "Нового проверенного выпуска пока нет. Версию 1.0.14 не устанавливайте.";
+                updateResult.Text = "Нет опубликованных обновлений.";
                 return;
             }
             if (version <= Installed)
