@@ -319,12 +319,12 @@
                         <ComboBox x:Name="themePicker" Style="{StaticResource ThemePicker}" Height="36" SelectionChanged="ChangeTheme"/>
                         <TextBlock Text="Фон" Margin="0,12,0,6" Foreground="{StaticResource Muted}"/>
                         <UniformGrid Columns="2">
-                            <Button x:Name="moon" Style="{StaticResource QuietAction}" Content="Луна" Margin="0,0,4,6"/>
+                            <Button x:Name="moon" Style="{StaticResource QuietAction}" Content="Снег" Margin="0,0,4,6"/>
                             <Button x:Name="sunset" Style="{StaticResource QuietAction}" Content="Закат" Margin="4,0,0,6"/>
                             <Button x:Name="plain" Style="{StaticResource QuietAction}" Content="Графит" Margin="0,0,4,0"/>
                             <Button x:Name="choose" Style="{StaticResource QuietAction}" Content="Свой файл" Margin="4,0,0,0"/>
                         </UniformGrid>
-                        <CheckBox x:Name="motion" Foreground="White" Content="Огоньки и анимация GIF" ToolTip="На Луне и Закате движутся огоньки. Для GIF включается воспроизведение." Margin="0,14"/>
+                        <CheckBox x:Name="motion" Foreground="White" Content="Огоньки и анимация GIF" ToolTip="На встроенных артах движутся огоньки. Для GIF включается воспроизведение." Margin="0,14"/>
                         <TextBlock Text="Память игры, МБ" Foreground="{StaticResource Muted}" Margin="0,0,0,6"/>
                         <TextBox x:Name="ram" Text="6144" MaxLength="5"/>
                         <Button x:Name="done" Style="{StaticResource PrimaryAction}" Content="Готово" Margin="0,16,0,0"/>
