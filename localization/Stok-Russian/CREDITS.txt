@@ -1,4 +1,4 @@
-Stok Russian 0.2 — AsakiQ / Stok · https://github.com/AsakiQ/STOK-Launcher
+Stok Russian 0.3 — AsakiQ / Stok · https://github.com/AsakiQ/STOK-Launcher
 Оригинальная сборка — Pixel Dream Studios. Восстановлены строки русской локализации Mowzie’s Mobs 1.8.2 из исходного JAR. Права на исходные материалы принадлежат их авторам.
 https://modrinth.com/mod/mowzies-mobs
 https://modrinth.com/modpack/fantasy-mc-neoforge/version/8uGJNTRY
