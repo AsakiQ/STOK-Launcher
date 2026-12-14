@@ -17,7 +17,7 @@ internal sealed partial class MainWindow : Window
     private bool busy;
     private bool themeInitialized;
 
-    public MainWindow()
+    public MainWindow(bool resume = false)
     {
         InitializeComponent();
         LoadTheme();
@@ -53,11 +53,23 @@ internal sealed partial class MainWindow : Window
                     Report("Дополнения проверены. Нажмите «Играть».", 100);
                 });
         };
-        play.Click += async (_, _) => await Run("Подготовка к запуску", async () =>
+        play.Click += async (_, _) => await PlayAsync(false);
+        if (resume)
+        {
+            ContentRendered += ResumePlay;
+            async void ResumePlay(object? sender, EventArgs e)
+            {
+                ContentRendered -= ResumePlay;
+                await PlayAsync(true);
+            }
+        }
+        Task PlayAsync(bool afterUpdate) => Run("Подготовка к запуску", async () =>
         {
             var settings = Dispatcher.Invoke(ReadSettings);
             Diagnostics.Write($"Память игры {settings.Ram} МБ");
             pack.Save(settings);
+            if (!afterUpdate && await UpdateBeforePlay()) return;
+            Report(afterUpdate ? "STOK обновлён. Проверяем сборку…" : "Проверка игровой сборки…", 0);
             var version = await pack.Install(Report);
             Report("Запуск Minecraft…", 100);
             var process = await pack.Launch(version, settings);
@@ -170,7 +182,7 @@ internal sealed partial class MainWindow : Window
 
     private void SetButtons(bool enabled)
     {
-        play.IsEnabled = import.IsEnabled = enabled;
+        checkUpdate.IsEnabled = play.IsEnabled = import.IsEnabled = enabled;
         nick.IsReadOnly = ram.IsReadOnly = !enabled;
     }
 
@@ -206,10 +218,10 @@ internal sealed partial class MainWindow : Window
     {
         Dispatcher.Invoke(() =>
         {
-            if (message.StartsWith("Модпак: ", StringComparison.Ordinal))
+            if (message.StartsWith("Проверка мода · ", StringComparison.Ordinal))
             {
-                if (!stage.StartsWith("Модпак: ", StringComparison.Ordinal)) Diagnostics.Write("Проверка модов");
-                stage = "Модпак: " + Diagnostics.FileLabel(message[8..]);
+                if (!stage.StartsWith("Проверка мода · ", StringComparison.Ordinal)) Diagnostics.Write("Проверка модов");
+                stage = "Проверка мода · " + Diagnostics.FileLabel(message["Проверка мода · ".Length..]);
             }
             else if (message != "Подготовка…")
             {
@@ -248,6 +260,7 @@ internal sealed partial class MainWindow : Window
         Report("Подготовка…", 0);
         try
         {
+            if (phase == "Подготовка к запуску") game = null;
             await Task.Run(action);
             if (game is { HasExited: false })
                 SetState("Игра запущена");
@@ -265,7 +278,8 @@ internal sealed partial class MainWindow : Window
         finally
         {
             busy = false;
-            SetButtons(game is not { HasExited: false });
+            if (restartPending) Application.Current.Shutdown();
+            else SetButtons(game is not { HasExited: false });
         }
     }
 }
