@@ -1,0 +1,25 @@
+name: Publish STOK 1.0.23
+on:
+  push:
+    branches: [codex/publish-stok-1-0-23]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the existing draft and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          tag=stok-v1.0.23
+          sha=f327b2e2f2ca4c59e1c0c9a62f13c996ef1d2d16
+          hash=67200bfe00a76c2ff637cecf37b4a74c5cd41d4e38c65dcdf3e99c94b266e590
+          draft=$(gh api "$repo/releases?per_page=100" | jq -ce --arg tag "$tag" --arg sha "$sha" '.[]|select(.draft and .tag_name==$tag and .target_commitish==$sha and (.assets|length)==1 and .assets[0].name=="STOK.exe")')
+          asset=$(jq -r '.assets[0].id' <<< "$draft")
+          id=$(jq -r '.id' <<< "$draft")
+          gh api -H 'Accept: application/octet-stream' "$repo/releases/assets/$asset" > STOK.exe
+          echo "$hash  STOK.exe" | sha256sum -c
+          gh api -X PATCH "$repo/releases/$id" -F draft=false -F prerelease=false -f make_latest=true -f body="Windows x64. В настройках появилась кнопка «Скопировать журнал». Полоса прокрутки скрыта, прокрутка сохранена. Обновления лаунчера проверяются вручную. SHA-256: $hash" --jq .html_url
