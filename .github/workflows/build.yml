@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Check report privacy and length
+        run: dotnet run --project tests/Report/Report.csproj
       - name: Compile and publish
         run: dotnet publish src/STOK/STOK.csproj -c Release -r win-x64 --self-contained true -o publish -p:Version=1.0.$env:GITHUB_RUN_NUMBER
       - name: Verify executable
@@ -38,6 +40,8 @@ jobs:
             if (!$p.MainWindowHandle) { throw 'No STOK window' }
             Start-Sleep -Seconds 3
             if ($p.HasExited -or !$p.Responding) { throw 'Window not responding' }
+            $log = Join-Path $env:LOCALAPPDATA "STOK/diagnostics.log"
+            if (!(Select-String -Path $log -Pattern "Окно открыто" -Quiet)) { throw "No startup event" }
           } finally {
             if (!$p.HasExited) { $p.Kill(); $p.WaitForExit() }
           }

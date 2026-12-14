@@ -41,6 +41,7 @@ internal sealed partial class MainWindow : Window
         catch (UnauthorizedAccessException) { }
         catch (System.Text.Json.JsonException) { }
 
+        Diagnostics.Write("Окно открыто");
         status.Text = string.IsNullOrWhiteSpace(nick.Text) ? "Введите никнейм для запуска игры." : "Нажмите «Играть», чтобы проверить сборку и запустить Minecraft.";
         import.Click += async (_, _) =>
         {
@@ -55,6 +56,7 @@ internal sealed partial class MainWindow : Window
         play.Click += async (_, _) => await Run("Подготовка к запуску", async () =>
         {
             var settings = Dispatcher.Invoke(ReadSettings);
+            Diagnostics.Write($"Память игры {settings.Ram} МБ");
             pack.Save(settings);
             var version = await pack.Install(Report);
             Report("Запуск Minecraft…", 100);
@@ -64,6 +66,7 @@ internal sealed partial class MainWindow : Window
                 game = process;
                 process.Exited += (_, _) => Dispatcher.BeginInvoke(new Action(() =>
                 {
+                    Diagnostics.Write($"Minecraft завершён, код {process.ExitCode}");
                     if (game != process || busy) return;
                     SetButtons(true);
                     SetState("Игра завершена");
@@ -180,10 +183,39 @@ internal sealed partial class MainWindow : Window
             stateLabel.SetResourceReference(ForegroundProperty, "AccentBrush");
     }
 
+    private string stage = "STOK";
+
+    private async void CopyDiagnostics(object sender, RoutedEventArgs e)
+    {
+        copyLog.IsEnabled = false;
+        try
+        {
+            var report = Diagnostics.Snapshot();
+            if (!string.IsNullOrWhiteSpace(nick.Text))
+                report = report.Replace(nick.Text, "[ник]", StringComparison.OrdinalIgnoreCase);
+            Clipboard.SetText(report);
+            copyLog.Content = "Скопировано в буфер";
+        }
+        catch (Exception) { copyLog.Content = "Повторите копирование"; }
+        await Task.Delay(1800);
+        copyLog.Content = "Скопировать журнал";
+        copyLog.IsEnabled = true;
+    }
+
     private void Report(string message, double value)
     {
         Dispatcher.Invoke(() =>
         {
+            if (message.StartsWith("Модпак: ", StringComparison.Ordinal))
+            {
+                if (!stage.StartsWith("Модпак: ", StringComparison.Ordinal)) Diagnostics.Write("Проверка модов");
+                stage = "Модпак: " + Diagnostics.FileLabel(message[8..]);
+            }
+            else if (message != "Подготовка…")
+            {
+                stage = message;
+                Diagnostics.Write(message);
+            }
             status.Text = message;
             progress.Value = Math.Clamp(value, 0, 100);
             percent.Text = $"{progress.Value:0}%";
@@ -192,6 +224,7 @@ internal sealed partial class MainWindow : Window
 
     private void ShowError(Exception error)
     {
+        Diagnostics.Error(stage, error);
         SetState("Ошибка", error: true);
         status.Text = error.Message;
         try
@@ -207,6 +240,8 @@ internal sealed partial class MainWindow : Window
     {
         if (busy || game is { HasExited: false }) return;
 
+        stage = phase;
+        Diagnostics.Write(phase);
         busy = true;
         SetButtons(false);
         SetState(phase);
