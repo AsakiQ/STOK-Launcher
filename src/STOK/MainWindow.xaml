@@ -6,7 +6,7 @@
         WindowStartupLocation="CenterScreen" Background="#0E0F12" Foreground="#F1F2F5"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" SnapsToDevicePixels="True">
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="60" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False" CornerRadius="0"/>
+        <WindowChrome CaptionHeight="60" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False" CornerRadius="10"/>
     </WindowChrome.WindowChrome>
     <Window.Resources>
         <LinearGradientBrush x:Key="Panel" StartPoint="0,0" EndPoint=".45,1">
@@ -323,7 +323,7 @@
                     <Path Fill="#ffa1bd" Data="M20 14 C14 7 32 6 26 14 V16 H20 Z M5 25 A1.6 1.6 0 1 1 4.99 25 M42 25 A1.6 1.6 0 1 1 41.99 25"/>
                     <Path Fill="#19181b" Data="M21 11 A1 1 0 1 1 20.99 11 M25 11 A1 1 0 1 1 24.99 11"/>
                     <Path Fill="#fff" Data="M9 27 Q5 32 8 33 Q10 34 12 29 M35 29 Q38 34 40 32 L38 27" Stroke="#19181b" StrokeThickness="1.3" StrokeLineJoin="Round"/>
-                    <Path Canvas.Left="65" Canvas.Top="6" Fill="#FAFAFA" Data="M21 10 C17 1 1 3 1 13 C1 21 14 20 14 24 C14 27 7 28 5 23 L0 26 C4 35 21 34 21 24 C21 15 8 17 8 13 C8 10 14 10 16 13 Z M25 8 L32 6 V13 H36 V19 H32 V24 Q32 27 36 26 V32 Q25 34 25 25 V19 H22 V13 H25 Z M48 12 A10.3 10.3 0 1 1 47.99 12 M48 18 A4.3 4.3 0 1 1 47.99 18 M61 5 H68 V19 L73 13 H81 L73 22 81 32 H73 L68 25 V32 H61 Z">
+                    <Path Canvas.Left="65" Canvas.Top="6" Fill="#FAFAFA" Data="M20.5 10 C17 2 1.6 3.5 1.6 13 C1.6 20.7 14.8 19 14.8 24 C14.8 28.5 7 28.7 4.8 23.6 L.6 26 C4.5 35 20.4 33.6 20.4 24 C20.4 15.6 7.2 17.8 7.2 13 C7.2 9 14.2 8.8 16.3 12.5 Z M25.6 8 L31.4 6.4 V13 H36 V18 H31.4 V24 Q31.4 28 36 27 V32 Q25.6 34 25.6 25 V18 H22 V13 H25.6 Z M48 12.2 A10.1 10.1 0 1 1 47.99 12.2 M48 17.1 A5.2 5.2 0 1 1 47.99 17.1 M61.6 5 H67.3 V20 L73.7 13 H80.5 L72.1 22 80.5 32 H73.6 L67.3 24 V32 H61.6 Z">
                         <Path.RenderTransform>
                             <SkewTransform AngleX="-11"/>
                         </Path.RenderTransform>
