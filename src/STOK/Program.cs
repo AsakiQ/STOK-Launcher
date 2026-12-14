@@ -36,6 +36,10 @@ internal record PlayerSettings(string Nick, int Ram);
 internal sealed class Pack
 {
     const string ManifestUrl = "https://raw.githubusercontent.com/AsakiQ/STOK-Launcher/main/modpack/manifest.json";
+    const string Mirror = "https://github.com/AsakiQ/STOK-Launcher/releases/download/stok-fantasy-1.13.4/";
+    const string BaseHash = "6c0fe3f41913e0eb6db858c84a2b812ac535675118f3a451603d65c70ddbfdc91781ef3a449191aa10ad4f1f0665b7fe7d355e7608aeec1cfc6cc0f11c4802c0";
+    const string Bundle = "Stok-Fantasy-1.13.4.zip";
+    const string BundleHash = "06da870e0ea32f83a19477f0dd85fd039e4a2c46cc583bfd14210c7514b0baff";
     const string Api = "https://api.modrinth.com/v2/";
     readonly HttpClient http = new() { Timeout = TimeSpan.FromMinutes(15) };
     public string Root { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "STOK");
@@ -68,7 +72,7 @@ internal sealed class Pack
     }
     static bool Allowed(string p) => new[] {"mods/","config/","defaultconfigs/","resourcepacks/","shaderpacks/","kubejs/","scripts/","global_packs/","patchouli_books/","datapacks/","journeymap/","fancymenu/","resources/","options.txt","servers.dat"}.Any(x => x.EndsWith('/') ? p.StartsWith(x,StringComparison.Ordinal) : p == x);
     async Task<JsonDocument> Json(string url) => JsonDocument.Parse(await http.GetStringAsync(url));
-    async Task Fetch(string url, string target, string alg, string hash)
+    async Task Fetch(string url, string target, string alg, string hash, Action<string,double>? progress = null)
     {
         if (Match(target,alg,hash)) return;
         if (!Uri.TryCreate(url,UriKind.Absolute,out var uri) || uri.Scheme != "https") throw new InvalidDataException("Требуется HTTPS");
@@ -82,7 +86,22 @@ internal sealed class Pack
             {
                 response.EnsureSuccessStatusCode();
                 if (response.RequestMessage?.RequestUri?.Scheme != "https") throw new IOException("Небезопасный redirect");
-                using var output = File.Create(tmp); await response.Content.CopyToAsync(output);
+                using var output = File.Create(tmp);
+                using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(45));
+                await using var input = await response.Content.ReadAsStreamAsync(timeout.Token);
+                var buffer = new byte[131072];
+                long total = response.Content.Headers.ContentLength ?? 0, last = -1;
+                int count;
+                while ((count = await input.ReadAsync(buffer, timeout.Token)) > 0)
+                {
+                    await output.WriteAsync(buffer.AsMemory(0,count), timeout.Token);
+                    if (progress != null && output.Position / 4194304 != last)
+                    {
+                        last = output.Position / 4194304;
+                        progress($"GitHub · Fantasy MC · {output.Position / 1048576} МБ из {total / 1048576} МБ",
+                            5 + 35 * Math.Clamp(output.Position / (double)Math.Max(total,1),0,1));
+                    }
+                }
             }
             if (!Match(tmp,alg,hash)) throw new IOException("Не совпадает контрольная сумма: " + Path.GetFileName(target));
             File.Move(tmp,target,true);
@@ -96,11 +115,15 @@ internal sealed class Pack
         foreach (var url in urls) try { await Fetch(url,target,alg,hash); return; } catch (Exception e) { Diagnostics.Error("Загрузка " + Diagnostics.FileLabel(target), e); last=e; }
         throw new IOException("Не удалось скачать " + Path.GetFileName(target),last);
     }
-    static void CopyEntry(ZipArchiveEntry entry, string path)
+    static void CopyEntry(ZipArchiveEntry entry, string path, string? sha512 = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var tmp = path + ".part";
-        try { using (var input=entry.Open()) using (var output=File.Create(tmp)) input.CopyTo(output); File.Move(tmp,path,true); }
+        try { using (var input=entry.Open()) using (var output=File.Create(tmp)) input.CopyTo(output);
+            if (sha512 != null && !Match(tmp,"SHA512",sha512))
+                throw new InvalidDataException("Ошибка проверки файла " + entry.Name);
+            File.Move(tmp,path,true);
+        }
         finally { if (File.Exists(tmp)) File.Delete(tmp); }
     }
     public async Task Import(string zip)
@@ -125,13 +148,22 @@ internal sealed class Pack
         if (m.GetProperty("schema").GetInt32()!=1) throw new IOException("Обновите лаунчер.");
         var mc=S(m,"minecraft"); var neo=S(m,"neoforge");
         report("Получение версии Fantasy MC…", 1);
-        using var version = await Json(Api+"version/"+Uri.EscapeDataString(S(m,"baseVersion")));
-        var files=version.RootElement.GetProperty("files").EnumerateArray().ToArray();
-        var mr=files.FirstOrDefault(x=>S(x,"filename").EndsWith(".mrpack",StringComparison.OrdinalIgnoreCase));
-        if (mr.ValueKind==JsonValueKind.Undefined) throw new IOException("Не найден базовый .mrpack.");
         var archivePath=Path.Combine(Cache,"base.mrpack");
+        var mirrored = S(m,"baseVersion") == "8uGJNTRY";
         report("Проверка архива Fantasy MC…", 3);
-        await Fetch(S(mr,"url"),archivePath,"SHA512",S(mr.GetProperty("hashes"),"sha512"));
+        if (mirrored)
+        {
+            await FetchAny(new[] { Mirror + "base.mrpack", "https://cdn.modrinth.com/data/Qh5QFdgD/versions/8uGJNTRY/Fantasy%20MC%20NeoForge-1.13.4.mrpack" },
+                archivePath,"SHA512",BaseHash);
+        }
+        else
+        {
+            using var version = await Json(Api+"version/"+Uri.EscapeDataString(S(m,"baseVersion")));
+            var files=version.RootElement.GetProperty("files").EnumerateArray().ToArray();
+            var mr=files.FirstOrDefault(x=>S(x,"filename").EndsWith(".mrpack",StringComparison.OrdinalIgnoreCase));
+            if (mr.ValueKind==JsonValueKind.Undefined) throw new IOException("Не найден базовый .mrpack.");
+            await Fetch(S(mr,"url"),archivePath,"SHA512",S(mr.GetProperty("hashes"),"sha512"));
+        }
         using var zip=ZipFile.OpenRead(archivePath);
         using var index=JsonDocument.Parse((zip.GetEntry("modrinth.index.json") ?? throw new IOException("Нет индекса модпака")).Open());
         var deps=index.RootElement.GetProperty("dependencies");
@@ -139,22 +171,52 @@ internal sealed class Pack
         var previous=File.Exists(State) ? JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(State)) ?? new() : new Dictionary<string,string>();
         var next=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         var managed=index.RootElement.GetProperty("files").EnumerateArray().Where(f=>!f.TryGetProperty("env",out var env)||!env.TryGetProperty("client",out var client)||client.GetString()=="required").ToArray();
+        // Download the GitHub bundle only if a managed file actually needs repair.
+        ZipArchive? bundle = null;
+        bool attempted = false;
         int done=0;
-        foreach(var f in managed)
+        try
         {
-            var path=S(f,"path");
-            if(!Allowed(path)) throw new IOException("Неизвестный путь модпака: "+path);
-            var target=Safe(Game,path);
-            double position = 5 + 65.0 * done++ / Math.Max(1, managed.Length);
-            report("Проверка мода · " + Path.GetFileName(path), position);
-            var hash=S(f.GetProperty("hashes"),"sha512");
-            if (!Match(target,"SHA512",hash))
+            foreach(var f in managed)
             {
-                report("Загрузка мода · " + Path.GetFileName(path), position);
-                await FetchAny(f.GetProperty("downloads").EnumerateArray().Select(x=>x.GetString()!),target,"SHA512",hash);
+                var path=S(f,"path");
+                if(!Allowed(path)) throw new IOException("Неизвестный путь модпака: "+path);
+                var target=Safe(Game,path);
+                double position = (mirrored ? 40 : 5) + (mirrored ? 30.0 : 65.0) * done++ / Math.Max(1, managed.Length);
+                report("Проверка мода · " + Path.GetFileName(path), position);
+                var hash=S(f.GetProperty("hashes"),"sha512");
+                if (!Match(target,"SHA512",hash))
+                {
+                    if (mirrored && !attempted)
+                    {
+                        attempted = true;
+                        try
+                        {
+                            string cachePath = Safe(Cache,Bundle);
+                            report("Проверка кэша Fantasy MC…", 5);
+                            await Fetch(Mirror + Bundle,cachePath,"SHA256",BundleHash,report);
+                            bundle = ZipFile.OpenRead(cachePath);
+                        }
+                        catch (Exception ex) when (ex is IOException or HttpRequestException or OperationCanceledException or InvalidDataException)
+                        {
+                            Diagnostics.Error("Зеркало GitHub · переход к оригиналам", ex);
+                        }
+                    }
+                    if (bundle?.GetEntry(path) is { } entry)
+                    {
+                        report("Установка · " + entry.Name,position);
+                        CopyEntry(entry,target,hash);
+                    }
+                    else
+                    {
+                        report("Загрузка мода · " + Path.GetFileName(path), position);
+                        await FetchAny(f.GetProperty("downloads").EnumerateArray().Select(x=>x.GetString()!),target,"SHA512",hash);
+                    }
+                }
+                next[path]=Hash(target,"SHA256");
             }
-            next[path]=Hash(target,"SHA256");
         }
+        finally { bundle?.Dispose(); }
         report("Проверка конфигурации сборки…", 70);
         foreach (var prefix in new[]{"overrides/","client-overrides/"})
         foreach (var entry in zip.Entries.Where(e=>e.FullName.StartsWith(prefix,StringComparison.Ordinal)&&!e.FullName.EndsWith('/')))
@@ -179,12 +241,6 @@ internal sealed class Pack
                 {
                     report("Загрузка дополнения · " + name, 76);
                     var urls=a.GetProperty("urls").EnumerateArray().Select(x=>x.GetString()!).ToList();
-                    try
-                    {
-                        using var source=await Json(Api+"version_file/"+S(a,"sha1")+"?algorithm=sha1");
-                        foreach(var file in source.RootElement.GetProperty("files").EnumerateArray())
-                            if (S(file.GetProperty("hashes"),"sha1")==S(a,"sha1")) urls.Add(S(file,"url"));
-                    } catch { }
                     try { await FetchAny(urls,cached,"SHA256",hash); }
                     catch { missing.Add(name); continue; }
                 }
