@@ -217,14 +217,62 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource QuietAction}">
+        <Style x:Key="Raised" TargetType="Button" BasedOn="{StaticResource QuietAction}">
+            <Setter Property="Height" Value="37"/>
+            <Setter Property="Foreground" Value="#F4F6FC"/>
+            <Setter Property="BorderBrush" Value="#555860"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Border Margin="0,3,0,0" CornerRadius="10" Background="#050609">
+                                <Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="3" Direction="270" Opacity=".85"/></Border.Effect>
+                            </Border>
+                            <Border x:Name="Cap" Margin="0,0,0,3" CornerRadius="10" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#454850"/>
+                                        <GradientStop Color="#292C33" Offset=".45"/>
+                                        <GradientStop Color="#17191F" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid>
+                                    <Border BorderBrush="#44FFFFFF" BorderThickness="0,1,0,0" CornerRadius="9"/>
+                                    <Border x:Name="Light" Background="{DynamicResource AccentSoft}" Opacity="0" CornerRadius="9"/>
+                                    <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Cap" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Light" Property="Opacity" Value="1"/>
+                                <Setter TargetName="Cap" Property="Margin" Value="0,-1,0,4"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Cap" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions><Condition Property="Tag" Value="Close"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+                                <Setter TargetName="Light" Property="Background" Value="#BBBA3041"/>
+                                <Setter TargetName="Cap" Property="BorderBrush" Value="#FF8494"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Cap" Property="Margin" Value="0,2,0,1"/>
+                                <Setter TargetName="Cap" Property="Background" Value="#111219"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Padding" Value="12,3"/>
+        </Style>
+        <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource Raised}">
             <Setter Property="Width" Value="38"/>
-            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="0"/>
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Background" Value="#990C0D10"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="Margin" Value="3,0,0,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
         </Style>
     </Window.Resources>
     <Grid Background="#0B0C0F">
@@ -235,7 +283,7 @@
         </Grid.RowDefinitions>
             <Grid Grid.RowSpan="3" ClipToBounds="True" Background="{DynamicResource Atmosphere}">
                 <Image Margin="0,0,215,0" x:Name="wall" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
-                <Canvas Margin="0,0,238,0" x:Name="sparks" IsHitTestVisible="False"/>
+                <Canvas Margin="0,0,215,0" ClipToBounds="True" x:Name="sparks" IsHitTestVisible="False"/>
                 <Border>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -270,9 +318,9 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True" Margin="12,0,0,0">
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="Свернуть" Click="MinimizeWindow"/>
                 <Button Style="{StaticResource CaptionButton}" x:Name="maximizeButton" Content="&#xE922;" ToolTip="Развернуть" Click="ToggleWindow"/>
-                <Button Style="{StaticResource CaptionButton}" Content="&#xE8BB;" ToolTip="Закрыть" Click="CloseWindow"/>
+                <Button Style="{StaticResource CaptionButton}" Content="&#xE8BB;" ToolTip="Закрыть" Tag="Close" Click="CloseWindow"/>
             </StackPanel>
-            <Button WindowChrome.IsHitTestVisibleInChrome="True" x:Name="options" DockPanel.Dock="Right" Style="{StaticResource QuietAction}">
+            <Button WindowChrome.IsHitTestVisibleInChrome="True" x:Name="options" DockPanel.Dock="Right" Style="{StaticResource Raised}">
                 <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" VerticalAlignment="Center"/><TextBlock Text="  Настройки"/></StackPanel>
             </Button>
             <StackPanel Orientation="Horizontal">
@@ -319,13 +367,13 @@
                         <ComboBox x:Name="themePicker" Style="{StaticResource ThemePicker}" Height="36" SelectionChanged="ChangeTheme"/>
                         <TextBlock Text="Фон" Margin="0,12,0,6" Foreground="{StaticResource Muted}"/>
                         <Button x:Name="ccWallpaper" Style="{StaticResource QuietAction}" Content="C.C.  ·  Лунная ночь" Margin="0,0,0,6"/>
+                        <Button x:Name="moon" Style="{StaticResource QuietAction}" Content="Снежная пустошь" Margin="0,0,0,6"/>
                         <UniformGrid Columns="2">
-                            <Button x:Name="moon" Style="{StaticResource QuietAction}" Content="Снег" Margin="0,0,4,6"/>
-                            <Button x:Name="sunset" Style="{StaticResource QuietAction}" Content="Закат" Margin="4,0,0,6"/>
-                            <Button x:Name="plain" Style="{StaticResource QuietAction}" Content="Графит" Margin="0,0,4,0"/>
-                            <Button x:Name="choose" Style="{StaticResource QuietAction}" Content="Свой файл" Margin="4,0,0,0"/>
+                            <Button x:Name="sunset" Style="{StaticResource QuietAction}" Content="Закат" Margin="0,0,4,6"/>
+                            <Button x:Name="plain" Style="{StaticResource QuietAction}" Content="Графит" Margin="4,0,0,6"/>
                         </UniformGrid>
-                        <CheckBox x:Name="motion" Foreground="White" Content="Огоньки и анимация GIF" ToolTip="На встроенных артах движутся огоньки. Для GIF включается воспроизведение." Margin="0,14"/>
+                        <Button x:Name="choose" Style="{StaticResource QuietAction}" Content="Свой файл"/>
+                        <CheckBox x:Name="motion" Foreground="White" Content="Анимация фона и GIF" ToolTip="Снег, светлячки или искры в зависимости от фона. Графит остаётся статичным." Margin="0,14"/>
                         <TextBlock Text="Память игры, МБ" Foreground="{StaticResource Muted}" Margin="0,0,0,6"/>
                         <TextBox x:Name="ram" Text="6144" MaxLength="5"/>
                         <Button x:Name="done" Style="{StaticResource PrimaryAction}" Content="Готово" Margin="0,16,0,0"/>

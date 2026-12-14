@@ -138,7 +138,6 @@ internal sealed partial class MainWindow : Window
         Resources["OrbitGlow"] = new RadialGradientBrush(Tint(accent, 65), Tint(accent, 0));
 
         if (!themeInitialized) return;
-        DrawSparks();
         try
         {
             Directory.CreateDirectory(pack.Root);

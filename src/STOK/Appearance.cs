@@ -71,7 +71,9 @@ internal sealed partial class MainWindow
             maximizeButton.ToolTip = full ? "Восстановить" : "Развернуть";
             RefreshBackground();
         };
-        sparks.SizeChanged += (_, _) => DrawSparks();
+        sparks.Children.Add(weather);
+        sparks.SizeChanged += (_, _) => { weather.Width = sparks.ActualWidth; weather.Height = sparks.ActualHeight; };
+        Closed += (_, _) => weather.ShowScene(null);
     }
 
     private void SelectBackground(string key, string? file = null)
@@ -111,7 +113,7 @@ internal sealed partial class MainWindow
     {
         AnimationBehavior.SetSourceStream(wall, null);
         wall.Source = null;
-        DrawSparks();
+        weather.ShowScene(Animate ? background : null);
         if (WindowState == WindowState.Minimized || background == "Plain") return;
         if (background == "Custom")
         {
@@ -130,37 +132,102 @@ internal sealed partial class MainWindow
             catch (Exception)
             {
                 background = "Moon";
+                weather.ShowScene(Animate ? background : null);
                 status.Text = "Не удалось открыть свой фон. Выберите другой файл в настройках.";
             }
         }
         wall.Source = new BitmapImage(new Uri($"pack://application:,,,/{background}.jpg"));
     }
 
-    private void DrawSparks()
+    private readonly WeatherLayer weather = new();
+}
+
+internal sealed class WeatherLayer : FrameworkElement
+{
+    private readonly System.Windows.Threading.DispatcherTimer timer =
+        new(System.Windows.Threading.DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(33) };
+    private readonly System.Diagnostics.Stopwatch clock = new();
+    private readonly (double X, double Y, double Depth, double Phase)[] seeds =
+        new (double, double, double, double)[148];
+    private string? scene;
+
+    public WeatherLayer()
     {
-        sparks.Children.Clear();
-        if (!Animate || background is "Custom" or "Plain") return;
-        var random = new Random(71);
-        for (int i = 0; i < 34; i++)
+        var random = new Random(73);
+        for (int i = 0; i < seeds.Length; i++)
+            seeds[i] = (random.NextDouble(), random.NextDouble(), random.NextDouble(), random.NextDouble() * Math.Tau);
+        timer.Tick += (_, _) => InvalidateVisual();
+    }
+
+    public void ShowScene(string? key)
+    {
+        // Moon is the legacy key for the snow landscape.
+        scene = key is "Moon" or "Sunset" or "CC" ? key : null;
+        timer.Stop();
+        clock.Reset();
+        if (scene != null) { clock.Start(); timer.Start(); }
+        InvalidateVisual();
+    }
+
+    private static Brush Glow(Color color, double core)
+    {
+        var brush = new RadialGradientBrush();
+        brush.GradientStops.Add(new GradientStop(color, 0));
+        brush.GradientStops.Add(new GradientStop(color, core));
+        color.A = 0;
+        brush.GradientStops.Add(new GradientStop(color, 1));
+        brush.Freeze();
+        return brush;
+    }
+
+    private static readonly Brush Snow = Glow(Color.FromRgb(128, 137, 149), .56);
+    private static readonly Brush Firefly = Glow(Colors.White, .05);
+    private static readonly Brush Ember = Glow(Color.FromRgb(255, 166, 52), .06);
+    private static readonly Brush Sun = Glow(Color.FromRgb(255, 210, 94), .25);
+    private static readonly Brush Moonlight = Glow(Color.FromRgb(231, 240, 255), .26);
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        double w = ActualWidth, h = ActualHeight, t = clock.Elapsed.TotalSeconds;
+        if (scene == null || w <= 0 || h <= 0) return;
+        bool snow = scene == "Moon", night = scene == "CC";
+        if (!snow)
         {
-            double size = 2 + random.NextDouble() * 3;
-            var dot = new Ellipse { Width = size, Height = size, RenderTransform = new TranslateTransform() };
-            dot.SetResourceReference(Shape.FillProperty, "AccentBrush");
-            dot.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            // Match the wallpaper's centered UniformToFill crop.
+            double aspect = night ? 1920d / 1080 : 1586d / 992;
+            double width = Math.Max(w, h * aspect), height = width / aspect;
+            var center = new Point(w / 2 + width * (night ? .245 : .01),
+                                   h / 2 + height * (night ? -.406 : -.27));
+            double radius = width * (night ? .28 : .23);
+            dc.PushOpacity(.20 + .11 * Math.Sin(t * 1.24) + .035 * Math.Sin(t * 2.71));
+            dc.DrawEllipse(night ? Moonlight : Sun, null, center, radius, radius);
+            dc.Pop();
+        }
+
+        int count = snow ? seeds.Length : night ? 39 : 64;
+        for (int i = 0; i < count; i++)
+        {
+            var (x, y, d, phase) = seeds[i];
+            double size = .8 + 1.9 * d;
+            double drift = Math.Sin(t * (.44 + .34 * d) + phase);
+            if (snow)
             {
-                ShadowDepth = 0, BlurRadius = 9, Color = ((NeonTheme)themePicker.SelectedItem).Accent, Opacity = 1
-            };
-            Canvas.SetLeft(dot, random.NextDouble() * sparks.ActualWidth);
-            Canvas.SetTop(dot, random.NextDouble() * sparks.ActualHeight);
-            sparks.Children.Add(dot);
-            var duration = TimeSpan.FromSeconds(4 + random.NextDouble() * 6);
-            dot.RenderTransform.BeginAnimation(TranslateTransform.YProperty,
-                new DoubleAnimation(0, -120, duration) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-            dot.RenderTransform.BeginAnimation(TranslateTransform.XProperty,
-                new DoubleAnimation(0, random.Next(-40, 41), duration / 2)
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-            dot.BeginAnimation(OpacityProperty, new DoubleAnimation(.08, .94, duration / 3)
-                { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+                double fall = (y * (h + 12) + t * (22 + 60 * d)) % (h + 12);
+                double left = (x * (w + 80) + t * (7 + d * 13)) % (w + 80);
+                dc.PushOpacity(.38 + .47 * d);
+                dc.DrawEllipse(Snow, null, new Point(left - 40 + drift * 16, fall - 6), size, size * 1.15);
+            }
+            else
+            {
+                double progress = (y + t * (.053 + .081 * d)) % 1;
+                double top = night ? y * h + 26 * Math.Cos(t * .62 + phase) : h * (.98 - .83 * progress);
+                double alpha = .52 + .46 * Math.Sin(t * (1.3 + d) + phase);
+                var point = new Point(x * w + drift * (night ? 38 : 17), top);
+                dc.PushOpacity(night ? alpha : alpha * Math.Sin(progress * Math.PI));
+                dc.DrawEllipse(night ? Firefly : Ember, null, point, size * 3, size * 3);
+                dc.DrawEllipse(night ? Brushes.White : Brushes.LightGoldenrodYellow, null, point, size * .7, size * .78);
+            }
+            dc.Pop();
         }
     }
 }
