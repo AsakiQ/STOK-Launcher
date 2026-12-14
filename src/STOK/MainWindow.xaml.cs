@@ -41,14 +41,7 @@ internal sealed partial class MainWindow : Window
         catch (UnauthorizedAccessException) { }
         catch (System.Text.Json.JsonException) { }
 
-        status.Text = string.IsNullOrWhiteSpace(nick.Text) ? "Введите никнейм для запуска игры." : "При запуске STOK проверит обновления сборки.";
-        download.Click += async (_, _) => await Run("Установка", async () =>
-        {
-            var settings = Dispatcher.Invoke(ReadSettings);
-            pack.Save(settings);
-            await pack.Install(Report);
-            Report("Сборка установлена. Можно играть.", 100);
-        });
+        status.Text = string.IsNullOrWhiteSpace(nick.Text) ? "Введите никнейм для запуска игры." : "Нажмите «Играть», чтобы проверить сборку и запустить Minecraft.";
         import.Click += async (_, _) =>
         {
             var dialog = new OpenFileDialog { Filter = "ZIP-архив|*.zip" };
@@ -56,7 +49,7 @@ internal sealed partial class MainWindow : Window
                 await Run("Импорт", async () =>
                 {
                     await pack.Import(dialog.FileName);
-                    Report("Дополнения проверены. Нажмите «Скачать».", 100);
+                    Report("Дополнения проверены. Нажмите «Играть».", 100);
                 });
         };
         play.Click += async (_, _) => await Run("Подготовка к запуску", async () =>
@@ -126,8 +119,10 @@ internal sealed partial class MainWindow : Window
         if (themePicker.SelectedItem is not NeonTheme theme) return;
 
         var accent = theme.Accent;
-        foreach (var button in new[] { download, play })
-            button.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = accent, ShadowDepth = 0, BlurRadius = 16, Opacity = button == play ? .52 : .3 };
+        play.Effect = new System.Windows.Media.Effects.DropShadowEffect
+        {
+            Color = accent, ShadowDepth = 0, BlurRadius = 20, Opacity = .52
+        };
         Resources["AccentBrush"] = theme.Swatch;
         Resources["AccentSoft"] = new SolidColorBrush(Tint(accent, 27));
         Resources["AccentLine"] = new SolidColorBrush(Tint(accent, 101));
@@ -172,7 +167,7 @@ internal sealed partial class MainWindow : Window
 
     private void SetButtons(bool enabled)
     {
-        download.IsEnabled = play.IsEnabled = import.IsEnabled = enabled;
+        play.IsEnabled = import.IsEnabled = enabled;
         nick.IsReadOnly = ram.IsReadOnly = !enabled;
     }
 

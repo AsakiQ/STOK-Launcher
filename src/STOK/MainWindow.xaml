@@ -350,14 +350,53 @@
                             <StackPanel Orientation="Horizontal"><TextBlock Text="157.85.85.155:21518"/><TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" Margin="14,0,0,0" VerticalAlignment="Center"/></StackPanel>
                         </Button>
                     </StackPanel>
-                    <StackPanel Grid.Row="1">
-                        <Button x:Name="download" Style="{StaticResource PrimaryAction}" Background="#1B1D22" Height="46" ToolTip="Скачать или обновить сборку">
-                            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"/><TextBlock Text="   Скачать"/></StackPanel>
-                        </Button>
-                        <Button x:Name="play" Style="{StaticResource PrimaryAction}" Height="54" FontSize="17" Margin="0,14,0,0">
-                            <StackPanel Orientation="Horizontal"><Path Fill="{DynamicResource AccentBrush}" Data="M0,0 L12,7 0,14 Z" VerticalAlignment="Center"/><TextBlock Text="   Играть"/></StackPanel>
-                        </Button>
-                    </StackPanel>
+                    <Button Grid.Row="1" x:Name="play" Height="78" Cursor="Hand"
+                            automation:AutomationProperties.Name="Играть"
+                            ToolTip="Проверить файлы, установить обновления сборки и запустить Minecraft">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Grid Background="Transparent">
+                                    <Border CornerRadius="16" Background="#08090B" Margin="0,4,0,0"/>
+                                    <Border x:Name="Face" Margin="0,0,0,4" CornerRadius="16"
+                                            BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#383C43"/>
+                                                <GradientStop Offset=".52" Color="#202328"/>
+                                                <GradientStop Offset="1" Color="#121418"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Grid>
+                                            <Border CornerRadius="14" Background="{DynamicResource AccentSoft}"
+                                                    BorderBrush="#50FFFFFF" BorderThickness="0,1,0,0"/>
+                                            <Border x:Name="Highlight" CornerRadius="14" Background="{DynamicResource AccentBrush}" Opacity="0"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Path Data="M0,0 L16,10 0,20 Z" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,2,13,0"/>
+                                                <TextBlock Text="Играть" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Highlight" Property="Opacity" Value=".10"/>
+                                        <Setter TargetName="Face" Property="Margin" Value="0,-1,0,5"/>
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter TargetName="Face" Property="BorderThickness" Value="3"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="Face" Property="Margin" Value="0,3,0,1"/>
+                                        <Setter TargetName="Highlight" Property="Opacity" Value=".04"/>
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Opacity" Value=".45"/>
+                                        <Setter Property="Cursor" Value="Arrow"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
                 </Grid>
             </Border>
             <Border Grid.Column="1" x:Name="settingsPanel" Visibility="Collapsed" Margin="0,8,18,8" CornerRadius="22" Background="{StaticResource Panel}" BorderBrush="{StaticResource Rim}" BorderThickness="1" Padding="22,18">
