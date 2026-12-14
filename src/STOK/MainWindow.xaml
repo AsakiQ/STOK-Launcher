@@ -318,8 +318,9 @@
                         <TextBlock Text="Оформление" FontSize="19" FontWeight="Bold" Margin="0,0,0,10"/>
                         <ComboBox x:Name="themePicker" Style="{StaticResource ThemePicker}" Height="36" SelectionChanged="ChangeTheme"/>
                         <TextBlock Text="Фон" Margin="0,12,0,6" Foreground="{StaticResource Muted}"/>
-                        <Button x:Name="night" Style="{StaticResource QuietAction}" Content="Ночной город" Margin="0,0,0,6"/>
                         <UniformGrid Columns="2">
+                            <Button x:Name="night" Style="{StaticResource QuietAction}" Content="Ночной город" Padding="6,8" Margin="0,0,4,6"/>
+                            <Button x:Name="noir" Style="{StaticResource QuietAction}" Content="Нуар" Margin="4,0,0,6"/>
                             <Button x:Name="moon" Style="{StaticResource QuietAction}" Content="Снег" Margin="0,0,4,6"/>
                             <Button x:Name="sunset" Style="{StaticResource QuietAction}" Content="Закат" Margin="4,0,0,6"/>
                             <Button x:Name="plain" Style="{StaticResource QuietAction}" Content="Графит" Margin="0,0,4,0"/>
