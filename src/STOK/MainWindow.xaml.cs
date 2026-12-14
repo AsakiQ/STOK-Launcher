@@ -22,7 +22,7 @@ internal sealed partial class MainWindow : Window
         InitializeComponent();
         LoadTheme();
         SetupAppearance();
-        ContentRendered += CheckLauncherUpdate;
+        installedVersion.Text = $"STOK  ·  {Installed.ToString(3)}";
         SourceInitialized += (_, _) =>
         {
             var handle = new WindowInteropHelper(this).Handle;

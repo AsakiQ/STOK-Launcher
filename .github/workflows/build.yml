@@ -38,14 +38,9 @@ jobs:
             if (!$p.MainWindowHandle) { throw 'No STOK window' }
             Start-Sleep -Seconds 3
             if ($p.HasExited -or !$p.Responding) { throw 'Window not responding' }
-            Copy-Item publish/STOK.exe publish/staged.tmp
-            [IO.File]::Move("$pwd/publish/STOK.exe","$pwd/publish/previous.tmp")
-            [IO.File]::Move("$pwd/publish/staged.tmp","$pwd/publish/STOK.exe")
           } finally {
             if (!$p.HasExited) { $p.Kill(); $p.WaitForExit() }
           }
-        env:
-          STOK_CI_TEST: '1'
       - uses: actions/upload-artifact@v4
         with:
           name: STOK-win-x64
@@ -61,7 +56,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: STOK-win-x64
-      - name: Publish stable Windows launcher
+      - name: Prepare Windows release for manual review
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -70,5 +65,4 @@ jobs:
           if [ "$head" != "$GITHUB_SHA" ]; then echo "Superseded"; exit 0; fi
           version="1.0.$GITHUB_RUN_NUMBER"
           digest=$(sha256sum STOK.exe | cut -d' ' -f1)
-          jq -n --arg version "$version" --arg sha256 "$digest" --argjson size "$(stat -c%s STOK.exe)" '{version:$version,sha256:$sha256,size:$size}' > update.json
-          gh release create "stok-v$version" STOK.exe update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "STOK $version" --notes "Windows x64. Скачайте только STOK.exe. Обновления устанавливаются автоматически при следующем запуске. SHA-256: $digest"
+          gh release create "stok-v$version" STOK.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "STOK $version" --notes "Windows x64. Проверка обновлений вручную в настройках. SHA-256: $digest"
