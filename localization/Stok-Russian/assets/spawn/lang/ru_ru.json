@@ -1,0 +1,16 @@
+{
+  "spawn.pigment_shifted.tooltip": "Смена пигмента",
+  "lore.spawn.angler_fish_bucket": "Ведро с рыбой-удильщиком.",
+  "subtitles.entity.spawn.angler_fish.bite": "Рыба-удильщик кусает",
+  "death.attack.dry_up": "%1$s не выдержал жары",
+  "jade.instrument.spawnepiano": "Электропианино",
+  "jade.instrument.spawnkalimba": "Калимба",
+  "commands.spawn.locate.island_not_found": "Не удалось найти %1$s поблизости",
+  "commands.spawn.flies.list": "У %1$s мух: %2$s",
+  "jade.instrument.spawnsitar": "Ситар",
+  "config.spawn.section.vanilla_changes": "Изменения основной игры",
+  "config.spawn.section.vanilla_additions": "Дополнения к основной игре",
+  "config.spawn.section.aggression_additions": "Дополнительная агрессия",
+  "config.spawn.tinted_lily_pads": "Окраска кувшинок",
+  "config.spawn.tinted_lily_pads.tooltip": "Зависит ли оттенок кувшинок от биома."
+}

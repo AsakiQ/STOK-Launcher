@@ -1,0 +1,6 @@
+{
+  "curios.tooltip.inactive": "Неактивная ячейка",
+  "gui.curios.toggle.cosmetics": "Переключить косметические предметы",
+  "gui.curios.page": "Страница %d / %d",
+  "curios.networking.failed": "Ошибка сети Curios"
+}

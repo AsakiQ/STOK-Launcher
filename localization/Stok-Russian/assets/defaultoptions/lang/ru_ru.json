@@ -1,0 +1,8 @@
+{
+  "defaultoptions.configuration.defaultDifficulty": "Сложность по умолчанию",
+  "defaultoptions.configuration.defaultDifficulty.tooltip": "Сложность, выбранная по умолчанию для новых миров.",
+  "defaultoptions.configuration.lockDifficulty": "Заблокировать сложность",
+  "defaultoptions.configuration.lockDifficulty.tooltip": "При значении true сложность новых миров фиксируется на заданном уровне. Без сторонних инструментов игроки не смогут снять блокировку! Идея так себе. Не советую. Зачем я вообще добавляю эту настройку?",
+  "defaultoptions.configuration.defaultResourcePacks": "Наборы ресурсов по умолчанию",
+  "defaultoptions.configuration.defaultResourcePacks.tooltip": "ID наборов ресурсов, включённых по умолчанию при первом запуске."
+}

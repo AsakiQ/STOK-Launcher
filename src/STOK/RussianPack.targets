@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../localization/Stok-Russian/**/*"
+                      WithCulture="false" LogicalName="StokPack/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

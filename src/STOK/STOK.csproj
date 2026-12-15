@@ -18,4 +18,5 @@
     <PackageReference Include="CmlLib.Core" Version="4.0.6" />
     <PackageReference Include="CmlLib.Core.Installer.NeoForge" Version="4.0.1" />
   </ItemGroup>
+  <Import Project="RussianPack.targets" />
 </Project>

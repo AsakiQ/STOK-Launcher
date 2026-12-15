@@ -224,9 +224,14 @@ internal sealed class Pack
             var path=entry.FullName[prefix.Length..];
             if (!Allowed(path)) continue; // Never touch worlds, accounts or executable files.
             var target=Safe(Game,path);
+            if (path == "options.txt" && File.Exists(target)) continue;
             if (!File.Exists(target) || (next.TryGetValue(path,out var currentHash) && Match(target,"SHA256",currentHash)) || (previous.TryGetValue(path,out var oldHash) && Match(target,"SHA256",oldHash)))
             {
-                CopyEntry(entry,target); next[path]=Hash(target,"SHA256");
+                bool fresh = !File.Exists(target) && !File.Exists(Path.Combine(Game,"options.txt"));
+                CopyEntry(entry,target);
+                if (fresh && mirrored && path is ("config/defaultoptions/options.txt" or "config/defaultoptions-common.toml"))
+                    AtomicText(target, RussianPack.Defaults(path, File.ReadAllText(target)));
+                next[path]=Hash(target,"SHA256");
             }
         }
         report("Проверка дополнений…", 74);
@@ -253,9 +258,12 @@ internal sealed class Pack
         foreach(var old in previous)
             if(!next.ContainsKey(old.Key)&&old.Key.StartsWith("mods/")&&Allowed(old.Key))
             { var target=Safe(Game,old.Key); if(Match(target,"SHA256",old.Value)) File.Delete(target); }
-        // First install Russian language; preserve subsequent player settings.
-        var options=Path.Combine(Game,"options.txt");
-        if(!File.Exists(options)) File.WriteAllText(options,"lang:ru_ru\n");
+        report("Проверка русификатора Stok…", 79);
+        try { RussianPack.Install(Game); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or System.Text.DecoderFallbackException)
+        {
+            Diagnostics.Error("Русификатор Stok · запуск без изменения перевода", ex);
+        }
         report("Установка Minecraft и NeoForge…",80);
         var launcher=new MinecraftLauncher(new MinecraftPath(Game));
         var installer=new NeoForgeInstaller(launcher);

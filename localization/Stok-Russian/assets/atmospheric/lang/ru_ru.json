@@ -1,0 +1,23 @@
+{
+  "block.atmospheric.black_candle_yucca_gateau": "Торт из юкки с чёрной свечой",
+  "block.atmospheric.blue_candle_yucca_gateau": "Торт из юкки с синей свечой",
+  "block.atmospheric.brown_candle_yucca_gateau": "Торт из юкки с коричневой свечой",
+  "block.atmospheric.candle_yucca_gateau": "Торт из юкки со свечой",
+  "block.atmospheric.cyan_candle_yucca_gateau": "Торт из юкки с бирюзовой свечой",
+  "block.atmospheric.gray_candle_yucca_gateau": "Торт из юкки с серой свечой",
+  "block.atmospheric.green_candle_yucca_gateau": "Торт из юкки с зелёной свечой",
+  "block.atmospheric.light_blue_candle_yucca_gateau": "Торт из юкки с голубой свечой",
+  "block.atmospheric.light_gray_candle_yucca_gateau": "Торт из юкки со светло-серой свечой",
+  "block.atmospheric.lime_candle_yucca_gateau": "Торт из юкки с лаймовой свечой",
+  "block.atmospheric.magenta_candle_yucca_gateau": "Торт из юкки с пурпурной свечой",
+  "block.atmospheric.orange_candle_yucca_gateau": "Торт из юкки с оранжевой свечой",
+  "block.atmospheric.pink_candle_yucca_gateau": "Торт из юкки с розовой свечой",
+  "block.atmospheric.purple_candle_yucca_gateau": "Торт из юкки с фиолетовой свечой",
+  "block.atmospheric.red_candle_yucca_gateau": "Торт из юкки с красной свечой",
+  "block.atmospheric.white_candle_yucca_gateau": "Торт из юкки с белой свечой",
+  "block.atmospheric.yellow_candle_yucca_gateau": "Торт из юкки с жёлтой свечой",
+  "item.atmospheric.apostle_armor_trim_smithing_template": "Кузнечный шаблон",
+  "item.atmospheric.druid_armor_trim_smithing_template": "Кузнечный шаблон",
+  "item.atmospheric.petrified_armor_trim_smithing_template": "Кузнечный шаблон",
+  "tetra_variant.atmospheric.ember": "Уголёк"
+}

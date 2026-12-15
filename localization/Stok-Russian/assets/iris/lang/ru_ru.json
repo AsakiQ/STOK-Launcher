@@ -1,0 +1,8 @@
+{
+  "iris.shaders.debug.restartNoDebug": "Отладка шейдеров включена. NeoForge не поддерживает отладку OpenGL.",
+  "iris.load.failure.shader": "Не удалось загрузить набор шейдеров! Сообщите об ошибке разработчику шейдера. ",
+  "iris.load.failure.generic": "При загрузке шейдера в Iris произошла ошибка. Сообщите о ней разработчикам Iris. ",
+  "iris.keybind.wireframe": "Каркасный режим (только одиночная игра)",
+  "options.iris.colorSpace": "Цветовое пространство",
+  "options.iris.colorSpace.sodium_tooltip": "Цветовое пространство для вывода изображения. Применяется поверх шейдеров. Если сомневаетесь, выберите SRGB."
+}

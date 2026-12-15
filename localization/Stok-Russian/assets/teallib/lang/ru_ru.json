@@ -1,0 +1,7 @@
+{
+  "entity.teallib.mannequin": "Манекен",
+  "item.teallib.mannequin": "Манекен",
+  "config.teallib.section.vanilla_changes": "Изменения основной игры",
+  "config.teallib.bucket_tooltip": "Подсказка ведра",
+  "config.teallib.bucket_tooltip.tooltip": "Показывать ли пойманного моба в подсказке ведра."
+}

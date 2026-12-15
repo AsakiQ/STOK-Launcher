@@ -1,0 +1,16 @@
+{
+  "gui.antique_claims.claim_land": "Занять участок",
+  "gui.antique_claims.claims": "Приваты: %s/%s",
+  "gui.antique_claims.party": "Группа: %s",
+  "gui.antique_claims.forceloaded": "Принудительная загрузка",
+  "gui.antique_claims.click_claim": "Нажмите или потяните, чтобы занять",
+  "gui.antique_claims.click_unclaim": "Нажмите или потяните, чтобы освободить",
+  "gui.antique_claims.too_far": "Слишком далеко для привата",
+  "gui.antique_claims.result.too_far": "Слишком далеко",
+  "gui.antique_claims.result.already_claimed": "Уже занято",
+  "gui.antique_claims.result.not_yours": "Чужой участок",
+  "gui.antique_claims.result.not_claimed": "Участок свободен",
+  "gui.antique_claims.result.limit": "Лимит приватов исчерпан",
+  "gui.antique_claims.result.too_many": "Слишком много чанков за раз",
+  "gui.antique_claims.result.dimension": "Здесь нельзя занимать участки"
+}

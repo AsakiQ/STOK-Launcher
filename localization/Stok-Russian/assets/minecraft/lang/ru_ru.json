@@ -1,0 +1,18 @@
+{
+  "lanServer.start": "Открыть мир для сети",
+  "lanServer.title": "Игра через интернет",
+  "menu.shareToLan": "Открыть для сети",
+  "menu.options": "Настройки",
+  "menu.singleplayer": "Одиночная игра",
+  "menu.multiplayer": "Сетевая игра",
+  "options.difficulty.peaceful": "Новичок",
+  "options.difficulty.easy": "Ученик",
+  "options.difficulty.normal": "Адепт",
+  "options.difficulty.hard": "Мастер",
+  "options.difficulty.hardcore": "Легенда",
+  "gameMode.hardcore": "Легендарный режим!",
+  "mco.upload.hardcore": "Легендарные миры нельзя загружать!",
+  "selectWorld.gameMode.hardcore": "Легенда",
+  "selectWorld.gameMode.hardcore.info": "Выживание на сложности «Мастер». После смерти возродиться нельзя.",
+  "fieldguide.name.minecraft.pale_oak_sapling": "Бледный дуб"
+}
