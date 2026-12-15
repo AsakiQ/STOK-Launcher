@@ -1,0 +1,12 @@
+{
+  "accessories.slot.pocket": "Карман",
+  "text.config.accessories_compat.title": "Настройки совместимости Accessories",
+  "text.config.accessories_compat.option.slotIdRedirects": "Переназначение ID ячеек",
+  "text.config.accessories_compat.option.slotIdRedirects.tooltip": "Позволяет переназначить ячейку Trinkets на обычный тип ячейки Accessories",
+  "text.config.accessories_compat.option.dumpDataWhenNullEntries": "Выгружать данные при значениях null",
+  "text.config.accessories_compat.option.dumpDataWhenNullEntries.tooltip": "Помогает найти причину сбоя, если ошибка из-за значения null в Trinkets приводит к вылету игры",
+  "text.config.accessories_compat.option.addPocketSlot": "Добавить ячейку кармана",
+  "text.config.accessories_compat.option.addPocketSlot.tooltip": "Добавляет ячейку кармана, имитирующую ячейку Curio",
+  "text.config.accessories_compat.option.showPocketSlotInTooltip": "Показывать карман в подсказке",
+  "text.config.accessories_compat.option.showPocketSlotInTooltip.tooltip": "Показывает ячейку кармана в подсказке, если предмет не подходит для неё по умолчанию"
+}

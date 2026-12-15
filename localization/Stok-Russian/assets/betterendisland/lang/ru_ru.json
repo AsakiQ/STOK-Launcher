@@ -1,0 +1,10 @@
+{
+  "text.autoconfig.betterendisland-fabric-1_21.option.general.useVanillaEndGateways": "Обычные врата Энда",
+  "text.autoconfig.betterendisland-fabric-1_21.option.general.useVanillaEndGateways.@Tooltip": "Создавать в Энде обычные врата вместо обновлённых",
+  "text.autoconfig.betterendisland-fabric-1_21.option.general.playBellSound": "Звон колокола",
+  "text.autoconfig.betterendisland-fabric-1_21.option.general.playBellSound.@Tooltip": "Проигрывать звон перед первым и повторными призывами дракона Энда",
+  "text.autoconfig.betterendisland-fabric-1_21.option.general.spawnCentralTowerInitially": "Создавать центральную башню сразу",
+  "text.autoconfig.betterendisland-fabric-1_21.option.general.spawnCentralTowerInitially.@Tooltip": "Создавать центральную башню в Энде при первой генерации мира",
+  "text.autoconfig.betterendisland-fabric-1_21.option.general.spawnCentralTowerOnResummon": "Восстанавливать башню при повторном призыве",
+  "text.autoconfig.betterendisland-fabric-1_21.option.general.spawnCentralTowerOnResummon.@Tooltip": "Восстанавливать центральную башню в Энде при повторном призыве дракона Энда"
+}

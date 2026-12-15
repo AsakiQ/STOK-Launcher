@@ -22,5 +22,7 @@
   "item.endrem.wither_eye": "Пепельное око",
   "item.endrem.corrupted_eye": "Железное око",
   "item.endrem.magical_eye": "Забытое око",
-  "item.endrem.lost_eye": "Тлеющее око"
+  "item.endrem.lost_eye": "Тлеющее око",
+  "block.endrem.custom_eye.portal_not_built_well": "Портал построен неправильно",
+  "%%%%%%Comment%%%%%%": "«Золотой дождь» подходит лучше, ну да ладно..."
 }

@@ -1,0 +1,8 @@
+{
+  "yacl3.config.variantsandventures:variantsandventures.murkSpawnWeight": "Вес появления омута",
+  "yacl3.config.variantsandventures:variantsandventures.murkSpawnWeight.desc": "Чем выше значение, тем чаще омут появляется по сравнению с другими мобами тёплого океана.",
+  "yacl3.config.variantsandventures:variantsandventures.murkSpawnMinGroupSize": "Минимальный размер группы омутов",
+  "yacl3.config.variantsandventures:variantsandventures.murkSpawnMinGroupSize.desc": "Минимальное число омутов, появляющихся за раз в тёплом океане.",
+  "yacl3.config.variantsandventures:variantsandventures.murkSpawnMaxGroupSize": "Максимальный размер группы омутов",
+  "yacl3.config.variantsandventures:variantsandventures.murkSpawnMaxGroupSize.desc": "Максимальное число омутов, появляющихся за раз в тёплом океане."
+}

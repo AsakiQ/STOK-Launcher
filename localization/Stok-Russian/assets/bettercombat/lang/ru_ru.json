@@ -1,0 +1,8 @@
+{
+  "text.autoconfig.bettercombat.option.client.isSwingThruGrassSmart": "Умная атака сквозь траву",
+  "text.autoconfig.bettercombat.option.client.isSwingThruGrassSmart.@Tooltip": "Атаковать сквозь траву, только если в пределах досягаемости есть враги",
+  "text.autoconfig.bettercombat.option.client.isShowingWeaponTrails": "Показывать следы взмахов",
+  "text.autoconfig.bettercombat.option.client.isShowingWeaponTrails.@Tooltip": "Показывать частицы следа оружия при атаке с любого ракурса",
+  "text.autoconfig.bettercombat.option.client.mineWithWeaponWhitelist": "Оружие, которым всегда можно добывать блоки",
+  "text.autoconfig.bettercombat.option.client.mineWithWeaponWhitelist.@Tooltip": "Оружием с ID, подходящим под это регулярное выражение, можно добывать блоки даже при выключенной настройке «Добыча оружием»"
+}
