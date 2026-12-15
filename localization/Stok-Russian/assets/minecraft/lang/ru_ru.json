@@ -13,5 +13,6 @@
   "gameMode.hardcore": "Легендарный режим!",
   "mco.upload.hardcore": "Легендарные миры нельзя загружать!",
   "selectWorld.gameMode.hardcore": "Легенда",
-  "selectWorld.gameMode.hardcore.info": "Выживание на сложности «Мастер». После смерти возродиться нельзя."
+  "selectWorld.gameMode.hardcore.info": "Выживание на сложности «Мастер». После смерти возродиться нельзя.",
+  "fieldguide.name.minecraft.pale_oak_sapling": "Бледный дуб"
 }
