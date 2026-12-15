@@ -1,0 +1,41 @@
+name: Publish verified Stok 1.0.36
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-stok-ru.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.event.before == '163f73e0f4ddf4e7939e74320663e87e199e2f53' && github.repository == 'AsakiQ/STOK-Launcher'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Verify the approved draft and publish on merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET: 163f73e0f4ddf4e7939e74320663e87e199e2f53
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            test "$(gh api repos/$GH_REPO/commits/$GITHUB_SHA --jq '.parents[0].sha')" = "$TARGET"
+            test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$GITHUB_SHA"
+          fi
+          gh api "repos/$GH_REPO/releases?per_page=100" | jq -e --arg target "$TARGET" '[.[]|select(.draft and .target_commitish==$target)] | if length==1 then .[0] else error("Expected one matching draft") end' > draft.json
+          tag=$(jq -r .tag_name draft.json)
+          [[ "$tag" =~ ^stok-v1\.0\.[0-9]+$ ]]
+          test "$tag" = stok-v1.0.36
+          id=$(jq -er '.assets | select(length==1) | .[0] | select(.name=="STOK.exe") | .id' draft.json)
+          gh api -H 'Accept: application/octet-stream' repos/$GH_REPO/releases/assets/$id > STOK.exe
+          digest=$(sha256sum STOK.exe | cut -d' ' -f1)
+          jq -e --arg d "$digest" '(.body|contains($d)) and .assets[0].digest==("sha256:"+$d)' draft.json
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            echo 'Windows x64. Встроен Stok Russian 0.5. При подготовке игры лаунчер устанавливает и восстанавливает пакет перевода. Для нового профиля выбран русский язык. В существующем профиле сохраняется язык игрока. После ручного отключения пакет не включается повторно. Дополнительный перевод — boltozvyak (https://github.com/boltozvyak). Для обновления нажмите «Играть» и подтвердите установку.' > notes.md
+            printf '\nSHA-256: %s\n\n' "$digest" >> notes.md
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/README.md?ref=$TARGET" | sed -n '/^## Авторы и ссылки/,$p' >> notes.md
+            grep -q '^## Авторы' notes.md
+            gh release edit "$tag" --draft=false --latest --notes-file notes.md
+            gh api repos/$GH_REPO/releases/latest | jq -e --arg t "$tag" '.tag_name==$t and .draft==false'
+          fi
