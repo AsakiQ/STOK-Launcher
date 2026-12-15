@@ -1,0 +1,19 @@
+{
+  "advancements.mobs_of_mythology.tame_basilisk.title": "Добрый великан",
+  "advancements.mobs_of_mythology.tame_basilisk.description": "Приручите смертоносного василиска",
+  "sound.mobs_of_mythology.drake_roar": "Рык дракона",
+  "sound.mobs_of_mythology.drake_death": "Гибель дракона",
+  "sound.mobs_of_mythology.robotic_voice": "Механический голос",
+  "entity.mobs_of_mythology.basilisk": "Василиск",
+  "entity.mobs_of_mythology.pegasus": "Пегас",
+  "item.mobs_of_mythology.basilisk_spawn_egg": "Яйцо призыва василиска",
+  "item.mobs_of_mythology.pegasus_spawn_egg": "Яйцо призыва пегаса",
+  "item.mobs_of_mythology.basilisk_head": "Голова василиска",
+  "config.mobs_of_mythology.option.automatonAlwaysHostile": "Автоматон всегда враждебен",
+  "config.mobs_of_mythology.option.basiliskHealth": "Здоровье василиска",
+  "config.mobs_of_mythology.option.basiliskAttackDamage": "Урон от атаки василиска",
+  "config.mobs_of_mythology.option.basiliskSpawnWeight": "Вес появления василиска",
+  "config.mobs_of_mythology.option.pegasusSpawnWeight": "Вес появления пегаса",
+  "config.mobs_of_mythology.option.pegasusHealth": "Здоровье пегаса",
+  "config.mobs_of_mythology.option.pegasusFlySpeed": "Скорость полёта пегаса"
+}
