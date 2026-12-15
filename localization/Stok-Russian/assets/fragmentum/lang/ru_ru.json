@@ -4,5 +4,6 @@
   "config.fragmentum.format.seconds": "%s сек.",
   "config.fragmentum.format.minutes": "%s мин.",
   "config.fragmentum.format.blocks": "Блоков: %s",
-  "config.fragmentum.format.chunks": "Чанков: %s"
+  "config.fragmentum.format.chunks": "Чанков: %s",
+  "config.fragmentum.format.potency.3": "IV"
 }
