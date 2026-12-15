@@ -6,4 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup><Compile Include="../../src/STOK/Diagnostics.cs" Link="Diagnostics.cs"/><Compile Include="../../src/STOK/ReleaseInfo.cs" Link="ReleaseInfo.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../../src/STOK/RussianPack.cs" Link="RussianPack.cs"/></ItemGroup>
+  <Import Project="../../src/STOK/RussianPack.targets" />
 </Project>
