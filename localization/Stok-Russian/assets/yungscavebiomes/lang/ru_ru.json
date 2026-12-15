@@ -1,0 +1,10 @@
+{
+  "item.yungscavebiomes.ancient_armor_trim_smithing_template": "Кузнечный шаблон",
+  "text.autoconfig.yungscavebiomes-fabric-1_20_1.option.config.lostCaves": "Затерянные пещеры",
+  "text.autoconfig.yungscavebiomes-fabric-1_20_1.option.config.lostCaves.enableSandstorms": "Включить песчаные бури",
+  "text.autoconfig.yungscavebiomes-fabric-1_20_1.option.config.lostCaves.extraSandstormParticles": "Показывать дополнительные частицы во время песчаных бурь",
+  "text.autoconfig.yungscavebiomes-fabric-1_20_1.option.config.lostCaves.minSandstormDuration": "Мин. длительность бури (сек.)",
+  "text.autoconfig.yungscavebiomes-fabric-1_20_1.option.config.lostCaves.maxSandstormDuration": "Макс. длительность бури (сек.)",
+  "text.autoconfig.yungscavebiomes-fabric-1_20_1.option.config.lostCaves.minTimeBetweenSandstorms": "Мин. время между бурями (сек.)",
+  "text.autoconfig.yungscavebiomes-fabric-1_20_1.option.config.lostCaves.maxTimeBetweenSandstorms": "Макс. время между бурями (сек.)"
+}
